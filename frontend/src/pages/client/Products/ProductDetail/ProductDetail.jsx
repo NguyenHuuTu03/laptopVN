@@ -30,13 +30,16 @@ function ProductDetail() {
     let color = "";
 
     variant?.attributes?.forEach((attribute) => {
-      const key = attribute.key?.toLowerCase();
-      if (key === "ram") ram = attribute.value;
-      if (key === "storage" || key === "ssd") storage = attribute.value;
-      if (key === "color") color = attribute.value;
+      const key = attribute.key?.trim().toLowerCase();
+      const value = attribute.value?.trim();
+
+      if (key === "ram") ram = value;
+      if (key === "storage" || key === "ssd") storage = value;
+      if (key === "color") color = value;
     });
 
-    const version = `${ram ? `${ram}/` : ""}${storage}`;
+    const version = [ram, storage].filter(Boolean).join("/");
+
     return { version, color };
   };
 

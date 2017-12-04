@@ -471,6 +471,11 @@
       font-size: 11px;
     }
   }
+  .btn-cancel {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 650px) {
@@ -590,6 +595,10 @@
 
     padding: 25px 18px;
   }
+  .btn-cancel {
+    width: 100%;
+    height: 37px;
+  }
 }
 
 @media (max-width: 400px) {
@@ -618,5 +627,47 @@
 
   .my-order__footer {
     padding: 11px;
+  }
+}
+// Nút hủy đơn hàng
+.btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 35px;
+  padding: 0 14px;
+
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+
+  color: #d4380d;
+  background: #fff;
+
+  border: 1px solid #ffccc7;
+  border-radius: 6px;
+
+  cursor: pointer;
+  white-space: nowrap;
+
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #fff;
+    background: #ff4d4f;
+    border-color: #ff4d4f;
+  }
+
+  &:active {
+    background: #d9363e;
+    border-color: #d9363e;
+  }
+
+  &:disabled {
+    color: #999;
+    background: #f5f5f5;
+    border-color: #d9d9d9;
+    cursor: not-allowed;
   }
 }
