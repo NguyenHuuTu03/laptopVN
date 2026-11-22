@@ -16,7 +16,7 @@ router.post(
   permissionMiddleware.requirePermission("product-create"),
   upload.fields([
     { name: "thumbnail", maxCount: 1 },
-    { name: "images", maxCount: 5 },
+    { name: "images", maxCount: 10 },
   ]),
   uploadMiddleware.uploadFields,
   controllers.create,
@@ -31,7 +31,7 @@ router.patch(
   permissionMiddleware.requirePermission("product-edit"),
   upload.fields([
     { name: "thumbnail", maxCount: 1 },
-    { name: "images", maxCount: 5 },
+    { name: "images", maxCount: 10 },
   ]),
   uploadMiddleware.uploadFields,
   controllers.edit,

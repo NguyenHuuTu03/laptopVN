@@ -63,7 +63,7 @@ function RoleEdit() {
       <div className="role-edit">
         <div className="role-edit__header">
           <div className="role-edit__title">
-            <h1>Chỉnh sửa vai trò</h1>
+            <h1>Chỉnh sửa nhóm quyền</h1>
           </div>
           <div className="role-edit__nav">
             <Link to="/admin/roles" className="role-edit__back">
@@ -86,7 +86,7 @@ function RoleEdit() {
 
         <div className="role-edit__main">
           <div className="role-edit__main-title">
-            <h3>Thông tin vai trò</h3>
+            <h3>Thông tin nhóm quyền</h3>
           </div>
 
           <Spin spinning={loading}>
@@ -97,16 +97,16 @@ function RoleEdit() {
               form={form}
             >
               <Form.Item
-                label="Tên vai trò"
+                label="Tên nhóm quyền"
                 name="title"
                 rules={[
                   {
                     required: true,
-                    message: "Vui lòng nhập tên vai trò!",
+                    message: "Vui lòng nhập tên nhóm quyền!",
                   },
                 ]}
               >
-                <Input placeholder="Nhập tên vai trò" />
+                <Input placeholder="Nhập tên nhóm quyền" />
               </Form.Item>
               <Form.Item label="Mô tả" name="description">
                 <TextArea rows={3} />

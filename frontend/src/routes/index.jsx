@@ -40,6 +40,13 @@ import ProductCreate from "../pages/admin/Products/ProductCreate/ProductCreate";
 import ProductEdit from "../pages/admin/Products/ProductEdit/ProductEdit";
 import AdminProfile from "../pages/admin/Account/Profile/Profile";
 import OrderShip from "../pages/admin/Shipper/OrderShip/OrderShip";
+import PermissionRoute from "./PermissionRoute";
+import AdminRedirect from "./AdminRedirect";
+
+const protect = (permission, route) => ({
+  element: <PermissionRoute permission={permission} />,
+  children: [route],
+});
 
 export const routes = [
   {
@@ -103,142 +110,146 @@ export const routes = [
         children: [
           {
             path: "",
-            element: <Dashboard />,
+            element: <AdminRedirect />,
           },
+          protect("dashboard-view", {
+            path: "dashboard",
+            element: <Dashboard />,
+          }),
           {
             path: "products",
             children: [
-              {
+              protect("product-view", {
                 path: "",
                 element: <ProductView />,
-              },
-              {
+              }),
+              protect("product-create", {
                 path: "create",
                 element: <ProductCreate />,
-              },
-              {
+              }),
+              protect("product-edit", {
                 path: "edit/:productId",
                 element: <ProductEdit />,
-              },
+              }),
             ],
           },
           {
             path: "categories",
             children: [
-              {
+              protect("category-view", {
                 path: "",
                 element: <CategoryView />,
-              },
-              {
+              }),
+              protect("category-create", {
                 path: "create",
                 element: <CategoryCreate />,
-              },
-              {
+              }),
+              protect("category-edit", {
                 path: "edit/:categoryId",
                 element: <CategoryEdit />,
-              },
+              }),
             ],
           },
           {
             path: "brands",
             children: [
-              {
+              protect("brand-view", {
                 path: "",
                 element: <BrandView />,
-              },
-              {
+              }),
+              protect("brand-create", {
                 path: "create",
                 element: <BrandCreate />,
-              },
-              {
+              }),
+              protect("brand-edit", {
                 path: "edit/:brandId",
                 element: <BrandEdit />,
-              },
+              }),
             ],
           },
           {
             path: "orders",
 
             children: [
-              {
+              protect("order-view", {
                 path: "",
                 element: <OrderView />,
-              },
-              {
+              }),
+              protect("order-view", {
                 path: ":orderId",
                 element: <OrderAdminDetail />,
-              },
+              }),
             ],
           },
           {
             path: "users",
             children: [
-              {
+              protect("user-view", {
                 path: "",
                 element: <UserView />,
-              },
-              {
+              }),
+              protect("user-create", {
                 path: "create",
                 element: <UserCreate />,
-              },
-              {
-                path: `edit/:userId`,
+              }),
+              protect("user-edit", {
+                path: "edit/:userId",
                 element: <UserEdit />,
-              },
+              }),
             ],
           },
           {
             path: "coupons",
             children: [
-              {
+              protect("coupon-view", {
                 path: "",
                 element: <CouponView />,
-              },
-              {
+              }),
+              protect("coupon-create", {
                 path: "create",
                 element: <CouponCreate />,
-              },
-              {
+              }),
+              protect("coupon-edit", {
                 path: "edit/:couponId",
                 element: <CouponEdit />,
-              },
+              }),
             ],
           },
           {
             path: "shipper",
             children: [
-              {
+              protect("shipper-view", {
                 path: "",
                 element: <OrderShip />,
-              },
-              {
+              }),
+              protect("shipper-view", {
                 path: "orders/:orderId",
                 element: <OrderShipDetail />,
-              },
+              }),
             ],
           },
           {
             path: "roles",
             children: [
-              {
+              protect("role-view", {
                 path: "",
                 element: <RoleList />,
-              },
-              {
+              }),
+              protect("role-create", {
                 path: "create",
                 element: <RoleCreate />,
-              },
-              {
+              }),
+              protect("role-edit", {
                 path: "edit/:roleId",
                 element: <RoleEdit />,
-              },
+              }),
             ],
           },
 
-          {
+          protect("setting-edit", {
             path: "settings",
             element: <Setting />,
-          },
+          }),
 
           {
             path: "account",

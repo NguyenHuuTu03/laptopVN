@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { getProducts } from "../../../../services/admin/product.services";
 import ProductTable from "../../../../components/admin/ProductTable/ProductTable";
 import { Link, useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../../helpers/permission";
 
 import "./ProductView.scss";
 
@@ -20,6 +22,8 @@ function Products() {
       totalPages: 0,
     },
   });
+
+  const { user } = useSelector((state) => state.authReducer.admin);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [reload, setReload] = useState(false);
@@ -145,10 +149,12 @@ function Products() {
                 onSearch={handleSearch}
               />
             </div>
-            <Link to={"/admin/products/create"} className="admin-products__add">
-              <i className="fa-solid fa-plus"></i>
-              <p>Thêm sản phẩm</p>
-            </Link>
+            {checkPermission(user, "product-create") && (
+              <Link to="/admin/products/create" className="admin-products__add">
+                <i className="fa-solid fa-plus"></i>
+                <p>Thêm sản phẩm</p>
+              </Link>
+            )}
           </div>
         </div>
 

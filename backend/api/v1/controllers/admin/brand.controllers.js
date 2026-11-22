@@ -1,4 +1,5 @@
 const Brands = require("../../../../models/brand.model");
+const Products = require("../../../../models/product.model");
 const convertHelpers = require("../../../../helpers/convert");
 
 //[GET] /api/admin/brands
@@ -254,6 +255,19 @@ module.exports.delete = async (req, res) => {
         message: "Không tìm thấy thương hiệu!",
       });
     }
+
+    const existsProduct = await Products.exists({
+      brandId: brandId,
+      deleted: false,
+    });
+
+    if (existsProduct) {
+      return res.json({
+        code: 400,
+        message: "Không thể xóa thương hiệu vì vẫn còn sản phẩm đang sử dụng!",
+      });
+    }
+
     brand.deleted = true;
     await brand.save();
     res.json({

@@ -204,6 +204,19 @@ module.exports.delete = async (req, res) => {
         message: "Không tìm thấy vai trò!",
       });
     }
+
+    const userCount = await Users.countDocuments({
+      roleId: role._id.toString(),
+      deleted: false,
+    });
+
+    if (userCount > 0) {
+      return res.json({
+        code: 400,
+        message: `Có ${userCount} tài khoản thuộc nhóm quyền!`,
+      });
+    }
+
     role.deleted = true;
     await role.save();
     res.json({

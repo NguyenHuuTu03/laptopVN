@@ -9,7 +9,7 @@ const settingSchema = mongoose.Schema(
     description: String,
     footer: String,
     logo: String,
-    sideBar: Array,
+    banner: Array,
     deleted: {
       type: Boolean,
       default: false,

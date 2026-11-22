@@ -2,8 +2,14 @@ import { notification, Table } from "antd";
 
 import { changeStatus } from "../../../services/admin/shipper.services";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
 function OrderShipTable({ data = [], pagination, onPageChange, onReload }) {
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canUpdate = checkPermission(user, "shipper-update");
+  const canView = checkPermission(user, "shipper-view");
+
   const formatStatus = (status) => {
     switch (status) {
       case "PENDING":
@@ -52,24 +58,19 @@ function OrderShipTable({ data = [], pagination, onPageChange, onReload }) {
 
   const handleChangeStatus = async (record) => {
     const status = record.orderStatus;
-    const orderStatus = ["CANCELLED", "FAILED", "DELIVERED"];
-    if (orderStatus.includes(status)) {
-      return;
-    }
+
     let newStatus;
     switch (status) {
-      case "PENDING":
-        newStatus = "CONFIRMED";
-        break;
       case "CONFIRMED":
         newStatus = "SHIPPING";
         break;
+
       case "SHIPPING":
         newStatus = "DELIVERED";
         break;
 
       default:
-        break;
+        return;
     }
 
     const result = await changeStatus(record._id, newStatus);
@@ -134,15 +135,18 @@ function OrderShipTable({ data = [], pagination, onPageChange, onReload }) {
       align: "center",
       render: (status, record) => {
         const statusData = formatStatus(status);
+        const canChangeStatus =
+          canUpdate && ["CONFIRMED", "SHIPPING"].includes(status);
 
         return (
           <span
             className={`order-status ${statusData.className}`}
             onClick={
-              status === "CANCELLED"
-                ? undefined
-                : () => handleChangeStatus(record)
+              canChangeStatus ? () => handleChangeStatus(record) : undefined
             }
+            style={{
+              cursor: canChangeStatus ? "pointer" : "default",
+            }}
           >
             {statusData.text}
           </span>
@@ -155,17 +159,27 @@ function OrderShipTable({ data = [], pagination, onPageChange, onReload }) {
       align: "center",
       render: (_, record) => (
         <div className="order-action">
-          <Link
-            to={`/admin/shipper/orders/${record._id}`}
-            className="order-action__view"
-            title="Xem chi tiết"
-          >
-            <i className="fa-solid fa-eye"></i>
-          </Link>
+          {canView && (
+            <Link
+              to={`/admin/shipper/orders/${record._id}`}
+              className="order-action__view"
+              title="Xem chi tiết"
+            >
+              <i className="fa-solid fa-eye"></i>
+            </Link>
+          )}
         </div>
       ),
     },
   ];
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.key === "action") {
+      return canView;
+    }
+
+    return true;
+  });
 
   const dataTable = data.map((item) => ({
     key: item._id,
@@ -181,7 +195,7 @@ function OrderShipTable({ data = [], pagination, onPageChange, onReload }) {
     <>
       <div className="order-table">
         <Table
-          columns={columns}
+          columns={visibleColumns}
           dataSource={dataTable}
           pagination={{
             current: pagination.currentPage,

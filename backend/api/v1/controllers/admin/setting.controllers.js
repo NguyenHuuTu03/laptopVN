@@ -28,17 +28,17 @@ module.exports.updateGeneral = async (req, res) => {
     if (logo) {
       req.body.logo = logo[0];
     }
-    const oldSideBar = JSON.parse(req.body.oldSidebar);
-    const banner = [];
-    if (oldSideBar.length > 0) {
-      oldSideBar.forEach((item) => banner.push(item));
+    const oldBanners = JSON.parse(req.body.oldBanners);
+    const banners = [];
+    if (oldBanners.length > 0) {
+      oldBanners.forEach((item) => banners.push(item));
     }
-    const sideBar = req.body.sideBar;
-    if (sideBar) {
-      sideBar.forEach((item) => banner.push(item));
+    const banner = req.body.banner;
+    if (banner) {
+      banner.forEach((item) => banners.push(item));
     }
 
-    req.body.sideBar = banner;
+    req.body.banner = banner;
     await Setting.updateOne(
       {
         deleted: false,

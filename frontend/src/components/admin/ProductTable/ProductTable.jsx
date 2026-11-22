@@ -1,12 +1,19 @@
-import { notification, Table } from "antd";
+import { notification, Popconfirm, Table } from "antd";
 import "./ProductTable.scss";
 import {
   changeStatus,
   removeProduct,
 } from "../../../services/admin/product.services";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
 function ProductTable({ data = [], pagination, onPageChange, onReload }) {
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canUpdate = checkPermission(user, "product-update");
+  const canEdit = checkPermission(user, "product-edit");
+  const canDelete = checkPermission(user, "product-delete");
+
   const formatStatus = (status) => {
     switch (status) {
       case "active":
@@ -119,7 +126,10 @@ function ProductTable({ data = [], pagination, onPageChange, onReload }) {
         return (
           <span
             className={`product-status ${statusData.className}`}
-            onClick={() => handleChangeStatus(record)}
+            onClick={canUpdate ? () => handleChangeStatus(record) : undefined}
+            style={{
+              cursor: canUpdate ? "pointer" : "default",
+            }}
           >
             {statusData.text}
           </span>
@@ -132,27 +142,42 @@ function ProductTable({ data = [], pagination, onPageChange, onReload }) {
       align: "center",
       render: (_, record) => (
         <div className="product-action">
-          <Link
-            to={`/admin/products/edit/${record._id}`}
-            className="product-action__edit"
-            title="Chỉnh sửa"
-          >
-            <i className="fa-solid fa-pen-to-square"></i>
-          </Link>
+          {canEdit && (
+            <Link
+              to={`/admin/products/edit/${record._id}`}
+              className="product-action__edit"
+              title="Chỉnh sửa"
+            >
+              <i className="fa-solid fa-pen-to-square"></i>
+            </Link>
+          )}
 
-          <button
-            className="product-action__delete"
-            title="Xóa"
-            onClick={() => {
-              handleRemove(record);
-            }}
-          >
-            <i className="fa-solid fa-trash"></i>
-          </button>
+          {canDelete && (
+            <Popconfirm
+              title="Xác nhận xóa sản phẩm"
+              description={`Bạn có chắc chắn muốn xóa sản phẩm "${record.title}" không?`}
+              okText="Xóa"
+              cancelText="Hủy"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => handleRemove(record)}
+            >
+              <button className="product-action__delete" title="Xóa">
+                <i className="fa-solid fa-trash"></i>
+              </button>
+            </Popconfirm>
+          )}
         </div>
       ),
     },
   ];
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.key === "action") {
+      return canEdit || canDelete;
+    }
+
+    return true;
+  });
 
   const dataTable = data.map((item) => ({
     key: item._id,
@@ -170,7 +195,7 @@ function ProductTable({ data = [], pagination, onPageChange, onReload }) {
     <>
       <div className="product-table">
         <Table
-          columns={columns}
+          columns={visibleColumns}
           dataSource={dataTable}
           pagination={{
             current: pagination.currentPage,

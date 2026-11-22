@@ -1,4 +1,5 @@
 const Categories = require("../../../../models/category.model");
+const Products = require("../../../../models/product.model");
 const convertHelpers = require("../../../../helpers/convert");
 
 //[GET] /api/admin/categories
@@ -256,6 +257,31 @@ module.exports.delete = async (req, res) => {
         message: "Không tìm thấy danh mục!",
       });
     }
+
+    const existsProduct = await Products.exists({
+      categoryId: categoryId,
+      deleted: false,
+    });
+
+    if (existsProduct) {
+      return res.json({
+        code: 400,
+        message: "Không thể xóa danh mục vì vẫn còn sản phẩm đang sử dụng!",
+      });
+    }
+
+    const existsChildren = await Categories.exists({
+      parentId: categoryId,
+      deleted: false,
+    });
+
+    if (existsChildren) {
+      return res.json({
+        code: 400,
+        message: "Không thể xóa danh mục vì vẫn còn danh mục con!",
+      });
+    }
+
     category.deleted = true;
     await category.save();
     res.json({

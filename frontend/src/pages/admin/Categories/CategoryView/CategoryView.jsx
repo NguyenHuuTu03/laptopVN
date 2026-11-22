@@ -8,6 +8,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { getCategories } from "../../../../services/admin/category.services";
 
 import "./CategoryView.scss";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../../helpers/permission";
 
 function CategoryView() {
   const [data, setData] = useState({
@@ -19,6 +21,8 @@ function CategoryView() {
       totalPages: 0,
     },
   });
+
+  const { user } = useSelector((state) => state.authReducer.admin);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [reload, setReload] = useState(false);
@@ -109,13 +113,15 @@ function CategoryView() {
                 onSearch={handleSearch}
               />
             </div>
-            <Link
-              to={"/admin/categories/create"}
-              className="admin-categories__add"
-            >
-              <i className="fa-solid fa-plus"></i>
-              <p>Thêm danh mục</p>
-            </Link>
+            {checkPermission(user, "category-create") && (
+              <Link
+                to={"/admin/categories/create"}
+                className="admin-categories__add"
+              >
+                <i className="fa-solid fa-plus"></i>
+                <p>Thêm danh mục</p>
+              </Link>
+            )}
           </div>
         </div>
 

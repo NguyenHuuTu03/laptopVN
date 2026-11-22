@@ -7,6 +7,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import "./BrandView.scss";
 import { getBrands } from "../../../../services/admin/brand.services";
 import BrandTable from "../../../../components/admin/BrandTable/BrandTable";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../../helpers/permission";
 
 function BrandView() {
   const [data, setData] = useState({
@@ -19,6 +21,8 @@ function BrandView() {
       totalPages: 0,
     },
   });
+
+  const { user } = useSelector((state) => state.authReducer.admin);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [reload, setReload] = useState(false);
@@ -120,10 +124,12 @@ function BrandView() {
                 onSearch={handleSearch}
               />
             </div>
-            <Link to={"/admin/brands/create"} className="admin-brands__add">
-              <i className="fa-solid fa-plus"></i>
-              <p>Thêm thương hiệu</p>
-            </Link>
+            {checkPermission(user, "brand-create") && (
+              <Link to={"/admin/brands/create"} className="admin-brands__add">
+                <i className="fa-solid fa-plus"></i>
+                <p>Thêm thương hiệu</p>
+              </Link>
+            )}
           </div>
         </div>
 

@@ -7,6 +7,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import "./RoleView.scss";
 import { getRoles } from "../../../../services/admin/role.services";
 import RoleTable from "../../../../components/admin/RoleTable/RoleTable";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../../helpers/permission";
 
 function RoleView() {
   const [data, setData] = useState({
@@ -18,6 +20,8 @@ function RoleView() {
       totalPages: 0,
     },
   });
+
+  const { user } = useSelector((state) => state.authReducer.admin);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [reload, setReload] = useState(false);
@@ -75,7 +79,7 @@ function RoleView() {
       <div className="admin-roles">
         <div className="admin-roles__header">
           <div className="admin-roles__title">
-            <h1>Quản lý vai trò</h1>
+            <h1>Quản lý nhóm quyền</h1>
           </div>
 
           <div className="admin-roles__nav">
@@ -85,11 +89,12 @@ function RoleView() {
                 onSearch={handleSearch}
               />
             </div>
-
-            <Link to={"/admin/roles/create"} className="admin-roles__add">
-              <i className="fa-solid fa-plus"></i>
-              <p>Thêm vai trò</p>
-            </Link>
+            {checkPermission(user, "role-create") && (
+              <Link to={"/admin/roles/create"} className="admin-roles__add">
+                <i className="fa-solid fa-plus"></i>
+                <p>Thêm nhóm quyền</p>
+              </Link>
+            )}
           </div>
         </div>
 

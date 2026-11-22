@@ -232,9 +232,24 @@ function ProductEdit() {
                         <Select
                           options={optionCategories}
                           placeholder="Chọn danh mục "
+                          rules={[
+                            {
+                              required: true,
+                              message: "Vui lòng chọn danh mục sản phẩm!",
+                            },
+                          ]}
                         />
                       </Form.Item>
-                      <Form.Item label="Thương hiệu" name="brandId">
+                      <Form.Item
+                        label="Thương hiệu"
+                        name="brandId"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn thương hiệu sản phẩm!",
+                          },
+                        ]}
+                      >
                         <Select
                           options={optionBrands}
                           placeholder="Chọn danh thương hiệu"
@@ -309,7 +324,7 @@ function ProductEdit() {
                         <Upload
                           listType="picture-card"
                           multiple
-                          // maxCount={5}
+                          maxCount={10}
                           accept="image/png,image/jpeg,image/webp"
                           beforeUpload={() => false}
                         >

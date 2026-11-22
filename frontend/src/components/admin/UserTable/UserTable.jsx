@@ -1,4 +1,4 @@
-import { notification, Table } from "antd";
+import { notification, Popconfirm, Table } from "antd";
 import "./UserTable.scss";
 import {
   changeStatus,
@@ -7,8 +7,21 @@ import {
 
 import "./UserTable.scss";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
-function UserTable({ data = [], pagination, onPageChange, onReload }) {
+function UserTable({
+  data = [],
+  pagination,
+  onPageChange,
+  onReload,
+  currentId,
+}) {
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canUpdate = checkPermission(user, "user-update");
+  const canEdit = checkPermission(user, "user-edit");
+  const canDelete = checkPermission(user, "user-delete");
+
   const formatStatus = (status) => {
     switch (status) {
       case "active":
@@ -54,6 +67,21 @@ function UserTable({ data = [], pagination, onPageChange, onReload }) {
         title: result.message,
       });
     }
+  };
+
+  const canEditUser = (record) => {
+    if (record._id === currentId) {
+      return false;
+    }
+
+    return true;
+  };
+  const canDeleteUser = (record) => {
+    if (record._id === currentId) {
+      return false;
+    }
+
+    return true;
   };
 
   const columns = [
@@ -118,7 +146,10 @@ function UserTable({ data = [], pagination, onPageChange, onReload }) {
         return (
           <span
             className={`user-status ${statusData.className}`}
-            onClick={() => handleChangeStatus(record)}
+            onClick={canUpdate ? () => handleChangeStatus(record) : undefined}
+            style={{
+              cursor: canUpdate ? "pointer" : "default",
+            }}
           >
             {statusData.text}
           </span>
@@ -131,27 +162,42 @@ function UserTable({ data = [], pagination, onPageChange, onReload }) {
       align: "center",
       render: (_, record) => (
         <div className="user-action">
-          <Link
-            to={`/admin/users/edit/${record._id}`}
-            className="user-action__edit"
-            title="Chỉnh sửa"
-          >
-            <i className="fa-solid fa-pen-to-square"></i>
-          </Link>
+          {canEdit && canEditUser(record) && (
+            <Link
+              to={`/admin/users/edit/${record._id}`}
+              className="user-action__edit"
+              title="Chỉnh sửa"
+            >
+              <i className="fa-solid fa-pen-to-square"></i>
+            </Link>
+          )}
 
-          <button
-            className="user-action__delete"
-            title="Xóa"
-            onClick={() => {
-              handleRemove(record);
-            }}
-          >
-            <i className="fa-solid fa-trash"></i>
-          </button>
+          {canDelete && canDeleteUser(record) && (
+            <Popconfirm
+              title="Xác nhận xóa người dùng"
+              description={`Bạn có chắc chắn muốn xóa người dùng "${record.fullName}" không?`}
+              okText="Xóa"
+              cancelText="Hủy"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => handleRemove(record)}
+            >
+              <button className="user-action__delete" title="Xóa">
+                <i className="fa-solid fa-trash"></i>
+              </button>
+            </Popconfirm>
+          )}
         </div>
       ),
     },
   ];
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.key === "action") {
+      return canEdit || canDelete;
+    }
+
+    return true;
+  });
 
   const dataTable = data.map((item) => ({
     key: item._id,
@@ -168,7 +214,7 @@ function UserTable({ data = [], pagination, onPageChange, onReload }) {
     <>
       <div className="user-table">
         <Table
-          columns={columns}
+          columns={visibleColumns}
           dataSource={dataTable}
           pagination={{
             current: pagination.currentPage,

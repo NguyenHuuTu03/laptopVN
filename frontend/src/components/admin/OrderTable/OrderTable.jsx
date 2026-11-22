@@ -3,11 +3,13 @@ import "./OrderTable.scss";
 
 import { changeStatus } from "../../../services/admin/order.services";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
 function OrderTable({ data = [], pagination, onPageChange, onReload }) {
-  // const formatDate = (date) => {
-  //   return new Date(date).toLocaleDateString("vi-VN");
-  // };
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canUpdate = checkPermission(user, "order-update");
+  const canView = checkPermission(user, "order-view");
 
   const formatStatus = (status) => {
     switch (status) {
@@ -140,40 +142,63 @@ function OrderTable({ data = [], pagination, onPageChange, onReload }) {
           <span
             className={`order-status ${statusData.className}`}
             onClick={
-              status === "CANCELLED"
-                ? undefined
-                : () => handleChangeStatus(record)
+              canUpdate &&
+              ![
+                "CANCELLED",
+                "FAILED",
+                "DELIVERED",
+                "SHIPPING",
+                "CONFIRMED",
+              ].includes(status)
+                ? () => handleChangeStatus(record)
+                : undefined
             }
+            style={{
+              cursor:
+                canUpdate &&
+                ![
+                  "CANCELLED",
+                  "FAILED",
+                  "DELIVERED",
+                  "SHIPPING",
+                  "CONFIRMED",
+                ].includes(status)
+                  ? "pointer"
+                  : "default",
+            }}
           >
             {statusData.text}
           </span>
         );
       },
     },
-    // {
-    //   title: "Ngày đặt",
-    //   dataIndex: "createdAt",
-    //   key: "createdAt",
-    //   align: "center",
-    //   render: (date) => <span className="order-date">{date}</span>,
-    // },
     {
       title: "Thao tác",
       key: "action",
       align: "center",
       render: (_, record) => (
         <div className="order-action">
-          <Link
-            to={`/admin/orders/${record._id}`}
-            className="order-action__view"
-            title="Xem chi tiết"
-          >
-            <i className="fa-solid fa-eye"></i>
-          </Link>
+          {canView && (
+            <Link
+              to={`/admin/orders/${record._id}`}
+              className="order-action__view"
+              title="Xem chi tiết"
+            >
+              <i className="fa-solid fa-eye"></i>
+            </Link>
+          )}
         </div>
       ),
     },
   ];
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.key === "action") {
+      return canView;
+    }
+
+    return true;
+  });
 
   const dataTable = data.map((item) => ({
     key: item._id,
@@ -184,14 +209,13 @@ function OrderTable({ data = [], pagination, onPageChange, onReload }) {
     totalPrice: item.totalPrice,
     paymentMethod: item.paymentMethod,
     orderStatus: item.orderStatus,
-    // createdAt: formatDate(item.createdAt),
   }));
 
   return (
     <>
       <div className="order-table">
         <Table
-          columns={columns}
+          columns={visibleColumns}
           dataSource={dataTable}
           pagination={{
             current: pagination.currentPage,

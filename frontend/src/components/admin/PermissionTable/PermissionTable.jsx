@@ -58,12 +58,12 @@ function PermissionTable({ permissions = [], onChange }) {
     {
       key: "role",
       name: "Nhóm quyền",
-      actions: ["view", "create", "edit", "delete", "update", "permission"],
+      actions: ["view", "create", "edit", "delete", "update"],
     },
     {
       key: "setting",
       name: "Cài đặt chung",
-      actions: ["view", "edit"],
+      actions: ["edit"],
     },
   ];
 
@@ -136,24 +136,6 @@ function PermissionTable({ permissions = [], onChange }) {
       render: (_, record) => {
         if (!record.actions.includes("delete")) return null;
         const permission = `${record.key}-delete`;
-
-        return (
-          <Checkbox
-            checked={permissions.includes(permission)}
-            onChange={(e) =>
-              handlePermissionChange(permission, e.target.checked)
-            }
-          />
-        );
-      },
-    },
-    {
-      title: "Phân quyền",
-      key: "permission",
-      align: "center",
-      render: (_, record) => {
-        if (!record.actions.includes("permission")) return null;
-        const permission = `${record.key}-permission`;
 
         return (
           <Checkbox

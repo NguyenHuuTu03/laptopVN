@@ -7,6 +7,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import "./UserView.scss";
 import { getUsers } from "../../../../services/admin/user.services";
 import UserTable from "../../../../components/admin/UserTable/UserTable";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../../helpers/permission";
 
 function UserView() {
   const [data, setData] = useState({
@@ -18,6 +20,8 @@ function UserView() {
       totalPages: 0,
     },
   });
+
+  const { user } = useSelector((state) => state.authReducer.admin);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [reload, setReload] = useState(false);
@@ -102,10 +106,12 @@ function UserView() {
                 onSearch={handleSearch}
               />
             </div>
-            <Link to={`/admin/users/create`} className="admin-users__add">
-              <i className="fa-solid fa-plus"></i>
-              <p>Thêm người dùng</p>
-            </Link>
+            {checkPermission(user, "user-create") && (
+              <Link to={`/admin/users/create`} className="admin-users__add">
+                <i className="fa-solid fa-plus"></i>
+                <p>Thêm người dùng</p>
+              </Link>
+            )}
           </div>
         </div>
 
@@ -136,6 +142,7 @@ function UserView() {
               pagination={data?.pagination}
               onPageChange={handleChangePage}
               onReload={() => setReload(!reload)}
+              currentId={data?.currentId}
             />
           </div>
         </div>

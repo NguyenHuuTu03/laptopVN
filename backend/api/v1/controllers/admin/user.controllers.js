@@ -1,5 +1,6 @@
 const Users = require("../../../../models/user.model");
 const Roles = require("../../../../models/role.model");
+const Orders = require("../../../../models/order.model");
 const bcrypt = require("bcrypt");
 
 //[GET] /api/admin/users
@@ -58,7 +59,7 @@ module.exports.index = async (req, res) => {
         _id: user.roleId,
         deleted: false,
       }).select("title");
-      user.role = role.title;
+      user.role = role.title ? role.title : "Không xác định";
     }
     res.json({
       code: 200,
@@ -71,6 +72,7 @@ module.exports.index = async (req, res) => {
           totalUsers,
           totalPages,
         },
+        currentId: req.userId,
       },
     });
   } catch (error) {
@@ -141,7 +143,7 @@ module.exports.create = async (req, res) => {
       email: req.body.email,
       password: hashedPassword,
       phone: req.body.phone || "",
-      roleId: req.body.roleId || "",
+      roleId: req.body.roleId || null,
       address: req.body.address || "",
       avatar: req.body.avatar || "",
     });
@@ -193,7 +195,7 @@ module.exports.edit = async (req, res) => {
         email: req.body.email,
         phone: req.body.phone,
         address: req.body.address,
-        roleId: req.body.roleId,
+        roleId: req.body.roleId || null,
         avatar: req.body.avatar,
       },
     );
@@ -201,14 +203,20 @@ module.exports.edit = async (req, res) => {
     const newUser = await Users.findOne({
       _id: userId,
       deleted: false,
-    }).lean();
+    })
+      .select("-password")
+      .lean();
 
-    const role = await Roles.findOne({
-      _id: newUser.roleId,
-      deleted: false,
-    }).select("title");
+    if (newUser.roleId) {
+      const role = await Roles.findOne({
+        _id: newUser.roleId,
+        deleted: false,
+      }).select("title");
+      newUser.role = role || null;
+    } else {
+      newUser.role = null;
+    }
 
-    newUser.role = role;
     res.json({
       code: 200,
       message: "Cập nhật thông tin người dùng thành công!",
@@ -228,6 +236,12 @@ module.exports.edit = async (req, res) => {
 module.exports.delete = async (req, res) => {
   try {
     const userId = req.params.userId;
+    if (req.userId.toString() === userId) {
+      return res.json({
+        code: 400,
+        message: "Không thể xoá tài khoản đang đăng nhập!",
+      });
+    }
     const user = await Users.findOne({
       _id: userId,
       deleted: false,
@@ -238,6 +252,28 @@ module.exports.delete = async (req, res) => {
         message: "Không tìm thấy người dùng!",
       });
     }
+
+    const role = await Roles.findOne({
+      _id: user.roleId,
+      deleted: false,
+    }).select("slug");
+
+    if (role?.slug === "shipper") {
+      const existsOrder = await Orders.exists({
+        shipperId: userId,
+        orderStatus: {
+          $in: ["CONFIRMED", "SHIPPING"],
+        },
+      });
+
+      if (existsOrder) {
+        return res.json({
+          code: 400,
+          message: "Không thể xóa Shipper vì vẫn còn đơn cần giao!",
+        });
+      }
+    }
+
     user.deleted = true;
     await user.save();
     res.json({
@@ -256,6 +292,12 @@ module.exports.delete = async (req, res) => {
 module.exports.changeStatus = async (req, res) => {
   try {
     const userId = req.params.userId;
+    if (req.userId.toString() === userId) {
+      return res.json({
+        code: 400,
+        message: "Không thể thay đổi trạng thái!",
+      });
+    }
     const user = await Users.findOne({
       _id: userId,
       deleted: false,
@@ -267,6 +309,38 @@ module.exports.changeStatus = async (req, res) => {
       });
     }
     const { status } = req.body;
+    const checkedStatus = ["active", "inactive"].includes(status);
+    if (!checkedStatus) {
+      return res.json({
+        code: 400,
+        message: "Trạng thái không hợp lệ!",
+      });
+    }
+
+    if (status === "inactive") {
+      const role = await Roles.findOne({
+        _id: user.roleId,
+        deleted: false,
+      }).select("slug");
+
+      if (role?.slug === "shipper") {
+        const existsOrder = await Orders.exists({
+          shipperId: userId,
+          orderStatus: {
+            $in: ["CONFIRMED", "SHIPPING"],
+          },
+        });
+
+        if (existsOrder) {
+          return res.json({
+            code: 400,
+            message:
+              "Không thể khóa tài khoản Shipper vì vẫn còn đơn cần giao!",
+          });
+        }
+      }
+    }
+
     user.status = status;
     await user.save();
     res.json({

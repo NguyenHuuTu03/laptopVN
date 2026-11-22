@@ -7,6 +7,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import "./CouponView.scss";
 import { getCoupons } from "../../../../services/admin/coupon.services";
 import CouponTable from "../../../../components/admin/CouponTable/CouponTable";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../../helpers/permission";
 
 function CouponView() {
   const [data, setData] = useState({
@@ -18,6 +20,8 @@ function CouponView() {
       totalPages: 0,
     },
   });
+
+  const { user } = useSelector((state) => state.authReducer.admin);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [reload, setReload] = useState(false);
@@ -104,10 +108,12 @@ function CouponView() {
                 onSearch={handleSearch}
               />
             </div>
-            <Link to={"/admin/coupons/create"} className="admin-coupons__add">
-              <i className="fa-solid fa-plus"></i>
-              <p>Thêm mã giảm</p>
-            </Link>
+            {checkPermission(user, "coupon-create") && (
+              <Link to={"/admin/coupons/create"} className="admin-coupons__add">
+                <i className="fa-solid fa-plus"></i>
+                <p>Thêm mã giảm</p>
+              </Link>
+            )}
           </div>
         </div>
 

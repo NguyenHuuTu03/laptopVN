@@ -39,7 +39,7 @@ function RoleCreate() {
       <div className="role-create">
         <div className="role-create__header">
           <div className="role-create__title">
-            <h1>Thêm vai trò</h1>
+            <h1>Thêm nhóm quyền</h1>
           </div>
           <div className="role-create__nav">
             <Link to="/admin/roles" className="role-create__back">
@@ -61,7 +61,7 @@ function RoleCreate() {
 
         <div className="role-create__main">
           <div className="role-create__main-title">
-            <h3>Thông tin vai trò</h3>
+            <h3>Thông tin nhóm quyền</h3>
           </div>
 
           <Spin spinning={loading}>
@@ -71,16 +71,16 @@ function RoleCreate() {
               onFinish={handleSubmit}
             >
               <Form.Item
-                label="Tên vai trò"
+                label="Tên nhóm quyền"
                 name="title"
                 rules={[
                   {
                     required: true,
-                    message: "Vui lòng nhập tên vai trò!",
+                    message: "Vui lòng nhập tên nhóm quyền!",
                   },
                 ]}
               >
-                <Input placeholder="Nhập tên vai trò" />
+                <Input placeholder="Nhập tên nhóm quyền" />
               </Form.Item>
               <Form.Item label="Mô tả" name="description">
                 <TextArea rows={3} />

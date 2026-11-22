@@ -41,7 +41,7 @@ function Setting() {
               ]
             : [],
 
-          sideBar: data.sideBar.map((item, index) => ({
+          banner: data.banner.map((item, index) => ({
             uid: `${index}`,
             name: `banner-${index}`,
             status: "done",
@@ -71,15 +71,15 @@ function Setting() {
         formData.append("logo", logo.originFileObj);
       }
 
-      const oldBanners = values.sideBar
+      const oldBanners = values.banner
         .filter((item) => !item.originFileObj && item.url)
         .map((item) => item.url);
 
-      formData.append("oldSidebar", JSON.stringify(oldBanners));
+      formData.append("oldBanners", JSON.stringify(oldBanners));
 
-      values.sideBar.forEach((item) => {
+      values.banner.forEach((item) => {
         if (item.originFileObj) {
-          formData.append("sideBar", item.originFileObj);
+          formData.append("banner", item.originFileObj);
         }
       });
 
@@ -133,16 +133,52 @@ function Setting() {
               form={form}
               onFinish={handleSubmit}
             >
-              <Form.Item label="Tên website" name="title">
+              <Form.Item
+                label="Tên website"
+                name="title"
+                rules={[
+                  {
+                    required: true,
+                    message: "Vui lòng nhập tên website!",
+                  },
+                ]}
+              >
                 <Input />
               </Form.Item>
-              <Form.Item label="Email liên hệ" name="email">
+              <Form.Item
+                label="Email liên hệ"
+                name="email"
+                rules={[
+                  {
+                    required: true,
+                    message: "Vui lòng nhập email liên hệ!",
+                  },
+                ]}
+              >
                 <Input />
               </Form.Item>
-              <Form.Item label="Số điện thoại" name="hotline">
+              <Form.Item
+                label="Số điện thoại"
+                name="hotline"
+                rules={[
+                  {
+                    required: true,
+                    message: "Vui lòng nhập số điện thoại!",
+                  },
+                ]}
+              >
                 <Input />
               </Form.Item>
-              <Form.Item label="Địa chỉ cửa hàng" name="address">
+              <Form.Item
+                label="Địa chỉ cửa hàng"
+                name="address"
+                rules={[
+                  {
+                    required: true,
+                    message: "Vui lòng nhập địa chỉ cửa hàng!",
+                  },
+                ]}
+              >
                 <Input />
               </Form.Item>
               <Form.Item label="Mô tả" name="description">
@@ -171,14 +207,14 @@ function Setting() {
               </Form.Item>
               <Form.Item
                 label="Banner"
-                name="sideBar"
+                name="banner"
                 valuePropName="fileList"
                 getValueFromEvent={(e) => e.fileList}
               >
                 <Upload
                   listType="picture-card"
                   multiple
-                  maxCount={5}
+                  maxCount={10}
                   accept="image/png,image/jpeg,image/webp"
                   beforeUpload={() => false}
                 >

@@ -220,7 +220,7 @@ module.exports.delete = async (req, res) => {
       deleted: false,
     });
 
-    if (!couponId) {
+    if (!coupon) {
       return res.json({
         code: 404,
         message: "Không tìm thấy mã giảm",

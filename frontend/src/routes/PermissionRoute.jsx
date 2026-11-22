@@ -1,10 +1,15 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { Spin } from "antd";
 
 function PermissionRoute({ permission }) {
-  const { user } = useSelector((state) => state.authReducer);
+  const { user, checked } = useSelector((state) => state.authReducer.admin);
 
-  if (user?.role.permissions?.includes(permission)) {
+  if (!checked) {
+    return <Spin fullscreen />;
+  }
+
+  if (!user?.role?.permissions?.includes(permission)) {
     return <Navigate to="/403" replace />;
   }
 

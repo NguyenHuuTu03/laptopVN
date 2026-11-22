@@ -1,12 +1,19 @@
-import { notification, Table } from "antd";
+import { notification, Popconfirm, Table } from "antd";
 import "./CouponTable.scss";
 import {
   changeStatus,
   removeCoupon,
 } from "../../../services/admin/coupon.services";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
 function CouponTable({ data = [], pagination, onPageChange, onReload }) {
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canUpdate = checkPermission(user, "coupon-update");
+  const canEdit = checkPermission(user, "coupon-edit");
+  const canDelete = checkPermission(user, "coupon-delete");
+
   const formatStatus = (status) => {
     switch (status) {
       case "active":
@@ -116,7 +123,10 @@ function CouponTable({ data = [], pagination, onPageChange, onReload }) {
         return (
           <span
             className={`coupon-status ${statusData.className}`}
-            onClick={() => handleChangeStatus(record)}
+            onClick={canUpdate ? () => handleChangeStatus(record) : undefined}
+            style={{
+              cursor: canUpdate ? "pointer" : "default",
+            }}
           >
             {statusData.text}
           </span>
@@ -129,27 +139,42 @@ function CouponTable({ data = [], pagination, onPageChange, onReload }) {
       align: "center",
       render: (_, record) => (
         <div className="coupon-action">
-          <Link
-            to={`/admin/coupons/edit/${record._id}`}
-            className="coupon-action__edit"
-            title="Chỉnh sửa"
-          >
-            <i className="fa-solid fa-pen-to-square"></i>
-          </Link>
+          {canEdit && (
+            <Link
+              to={`/admin/coupons/edit/${record._id}`}
+              className="coupon-action__edit"
+              title="Chỉnh sửa"
+            >
+              <i className="fa-solid fa-pen-to-square"></i>
+            </Link>
+          )}
 
-          <button
-            className="coupon-action__delete"
-            title="Xóa"
-            onClick={() => {
-              handleRemove(record);
-            }}
-          >
-            <i className="fa-solid fa-trash"></i>
-          </button>
+          {canDelete && (
+            <Popconfirm
+              title="Xác nhận xóa mã giảm"
+              description={`Bạn có chắc chắn muốn xóa mã "${record.code}" không?`}
+              okText="Xóa"
+              cancelText="Hủy"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => handleRemove(record)}
+            >
+              <button className="coupon-action__delete" title="Xóa">
+                <i className="fa-solid fa-trash"></i>
+              </button>
+            </Popconfirm>
+          )}
         </div>
       ),
     },
   ];
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.key === "action") {
+      return canEdit || canDelete;
+    }
+
+    return true;
+  });
 
   const dataTable = data.map((item) => ({
     key: item._id,
@@ -167,7 +192,7 @@ function CouponTable({ data = [], pagination, onPageChange, onReload }) {
     <>
       <div className="coupon-table">
         <Table
-          columns={columns}
+          columns={visibleColumns}
           dataSource={dataTable}
           pagination={{
             current: pagination.currentPage,

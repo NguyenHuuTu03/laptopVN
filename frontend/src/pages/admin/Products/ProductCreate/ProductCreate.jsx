@@ -174,13 +174,31 @@ function ProductCreate() {
                       >
                         <Input placeholder="Ví dụ: Laptop ASUS Vivobook 15" />
                       </Form.Item>
-                      <Form.Item label="Danh mục " name="categoryId">
+                      <Form.Item
+                        label="Danh mục "
+                        name="categoryId"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn danh mục sản phẩm!",
+                          },
+                        ]}
+                      >
                         <Select
                           options={optionCategories}
                           placeholder="Chọn danh mục "
                         />
                       </Form.Item>
-                      <Form.Item label="Thương hiệu" name="brandId">
+                      <Form.Item
+                        label="Thương hiệu"
+                        name="brandId"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn thương hiệu sản phẩm!",
+                          },
+                        ]}
+                      >
                         <Select
                           options={optionBrands}
                           placeholder="Chọn danh thương hiệu"
@@ -244,7 +262,7 @@ function ProductCreate() {
                         <Upload
                           listType="picture-card"
                           multiple
-                          // maxCount={5}
+                          maxCount={10}
                           accept="image/png,image/jpeg,image/webp"
                           beforeUpload={() => false}
                         >
@@ -447,22 +465,6 @@ function ProductCreate() {
                                       <InputNumber min={0} />
                                     </Form.Item>
                                   </Col>
-                                  {/* <Col xs={24} sm={8} xl={4}>
-                                    <Form.Item
-                                      label="Trạng thái"
-                                      name={[variant.name, "status"]}
-                                    >
-                                      <Select
-                                        options={[
-                                          {
-                                            value: "active",
-                                            label: "Đang bán",
-                                          },
-                                          { value: "inactive", label: "Ẩn" },
-                                        ]}
-                                      />
-                                    </Form.Item>
-                                  </Col> */}
                                 </Row>
 
                                 <Form.List name={[variant.name, "attributes"]}>

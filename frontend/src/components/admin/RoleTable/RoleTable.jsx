@@ -1,4 +1,4 @@
-import { notification, Table } from "antd";
+import { notification, Popconfirm, Table } from "antd";
 
 import "./RoleTable.scss";
 import {
@@ -6,8 +6,15 @@ import {
   removeRole,
 } from "../../../services/admin/role.services";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
 function RoleTable({ data = [], pagination, onPageChange, onReload }) {
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canUpdate = checkPermission(user, "role-update");
+  const canEdit = checkPermission(user, "role-edit");
+  const canDelete = checkPermission(user, "role-delete");
+
   const formatStatus = (status) => {
     switch (status) {
       case "active":
@@ -78,6 +85,13 @@ function RoleTable({ data = [], pagination, onPageChange, onReload }) {
       render: (text) => <span className="role-count">{text}</span>,
     },
     {
+      title: "Số quyền",
+      dataIndex: "permissionCount",
+      align: "center",
+      key: "permissionCount",
+      render: (text) => <span className="permission-count">{text}</span>,
+    },
+    {
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
@@ -88,7 +102,10 @@ function RoleTable({ data = [], pagination, onPageChange, onReload }) {
         return (
           <span
             className={`role-status ${statusData.className}`}
-            onClick={() => handleChangeStatus(record)}
+            onClick={canUpdate ? () => handleChangeStatus(record) : undefined}
+            style={{
+              cursor: canUpdate ? "pointer" : "default",
+            }}
           >
             {statusData.text}
           </span>
@@ -101,33 +118,49 @@ function RoleTable({ data = [], pagination, onPageChange, onReload }) {
       align: "center",
       render: (_, record) => (
         <div className="role-action">
-          <Link
-            to={`/admin/roles/edit/${record._id}`}
-            className="role-action__edit"
-            title="Chỉnh sửa"
-          >
-            <i className="fa-solid fa-pen-to-square"></i>
-          </Link>
+          {canEdit && (
+            <Link
+              to={`/admin/roles/edit/${record._id}`}
+              className="role-action__edit"
+              title="Chỉnh sửa"
+            >
+              <i className="fa-solid fa-pen-to-square"></i>
+            </Link>
+          )}
 
-          <button
-            className="role-action__delete"
-            title="Xóa"
-            onClick={() => {
-              handleRemove(record);
-            }}
-          >
-            <i className="fa-solid fa-trash"></i>
-          </button>
+          {canDelete && (
+            <Popconfirm
+              title="Xác nhận xóa nhóm quyền"
+              description={`Bạn có chắc chắn muốn xóa nhóm quyền "${record.title}" không?`}
+              okText="Xóa"
+              cancelText="Hủy"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => handleRemove(record)}
+            >
+              <button className="role-action__delete" title="Xóa">
+                <i className="fa-solid fa-trash"></i>
+              </button>
+            </Popconfirm>
+          )}
         </div>
       ),
     },
   ];
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.key === "action") {
+      return canEdit || canDelete;
+    }
+
+    return true;
+  });
 
   const dataTable = data.map((item) => ({
     key: item._id,
     _id: item._id,
     title: item.title,
     userCount: item.userCount,
+    permissionCount: item.permissions.length,
     status: item.status,
   }));
 
@@ -135,7 +168,7 @@ function RoleTable({ data = [], pagination, onPageChange, onReload }) {
     <>
       <div className="role-table">
         <Table
-          columns={columns}
+          columns={visibleColumns}
           dataSource={dataTable}
           pagination={{
             current: pagination.currentPage,
