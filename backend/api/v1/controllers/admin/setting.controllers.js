@@ -29,16 +29,16 @@ module.exports.updateGeneral = async (req, res) => {
       req.body.logo = logo[0];
     }
     const oldBanners = JSON.parse(req.body.oldBanners);
-    const banners = [];
+    const result = [];
     if (oldBanners.length > 0) {
-      oldBanners.forEach((item) => banners.push(item));
+      oldBanners.forEach((item) => result.push(item));
     }
     const banner = req.body.banner;
     if (banner) {
-      banner.forEach((item) => banners.push(item));
+      banner.forEach((item) => result.push(item));
     }
 
-    req.body.banner = banner;
+    req.body.banner = result;
     await Setting.updateOne(
       {
         deleted: false,

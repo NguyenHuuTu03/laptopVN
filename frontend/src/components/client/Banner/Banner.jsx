@@ -10,7 +10,7 @@ import "./Banner.scss";
 
 function Banner() {
   const setting = useSelector((state) => state.settingReducer);
-  const banners = setting.sideBar.map((item, index) => ({
+  const banners = setting.banner.map((item, index) => ({
     id: index,
     image: item,
     title: `Banner-${index}`,

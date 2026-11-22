@@ -10,7 +10,7 @@ router.patch(
   "/general",
   upload.fields([
     { name: "logo", maxCount: 1 },
-    { name: "sideBar", maxCount: 10 },
+    { name: "banner", maxCount: 10 },
   ]),
   uploadMiddleware.uploadFields,
   controllers.updateGeneral,
