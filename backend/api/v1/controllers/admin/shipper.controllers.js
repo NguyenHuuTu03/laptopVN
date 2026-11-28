@@ -55,6 +55,7 @@ module.exports.orders = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại",
@@ -95,6 +96,7 @@ module.exports.assignment = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     return res.json({
       code: 500,
       message: "Phân công đơn hàng thất bại!",
@@ -259,6 +261,7 @@ module.exports.detail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -296,6 +299,7 @@ module.exports.shipper = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",

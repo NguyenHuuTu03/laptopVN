@@ -42,9 +42,9 @@ module.exports.brand = async (req, res) => {
       message: "Thành công!",
     });
   } catch (error) {
-    console.error(error);
+    console.log(error);
 
-    res.status(500).json({
+    res.json({
       code: 500,
       message: "Có lỗi xảy ra!",
     });

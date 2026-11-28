@@ -42,6 +42,7 @@ module.exports.create = async (req, res) => {
       message: "Thêm variant thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thêm variant thất bại!",
@@ -104,6 +105,7 @@ module.exports.edit = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật variant thất bại!",
@@ -133,6 +135,7 @@ module.exports.delete = async (req, res) => {
       message: "Xoá variant thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Xoá variant thất bại!",

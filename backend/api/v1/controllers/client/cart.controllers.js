@@ -95,6 +95,7 @@ module.exports.cart = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lấy giỏ hàng thất bại!",
@@ -183,6 +184,7 @@ module.exports.merge = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Merge giỏ hàng thất bại!",
@@ -256,6 +258,7 @@ module.exports.sync = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Đồng bộ giỏ hàng thất bại!",
@@ -337,6 +340,7 @@ module.exports.preview = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lấy dữ liệu giỏ hàng thất bại!",
@@ -436,6 +440,7 @@ module.exports.add = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thêm sản phẩm vào giỏ hàng thất bại!",
@@ -519,6 +524,7 @@ module.exports.update = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật số lượng thất bại!",
@@ -570,6 +576,7 @@ module.exports.delete = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Xóa sản phẩm khỏi giỏ hàng thất bại",

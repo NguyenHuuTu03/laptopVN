@@ -57,6 +57,7 @@ module.exports.index = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 200,
       message: "Thất bại!",
@@ -86,6 +87,7 @@ module.exports.changeStatus = async (req, res) => {
       message: "Cập nhật trạng thái thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật trạng thái thất bại!",
@@ -116,6 +118,7 @@ module.exports.detail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -157,6 +160,7 @@ module.exports.create = async (req, res) => {
       message: "Thêm mã giảm thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thêm mã giảm thất bại!",
@@ -204,6 +208,7 @@ module.exports.edit = async (req, res) => {
       message: "Cập nhật mã giảm thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật mã giảm thất bại!",
@@ -233,6 +238,7 @@ module.exports.delete = async (req, res) => {
       message: "Xoá mã giảm thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Xoá mã giảm thất bại!",

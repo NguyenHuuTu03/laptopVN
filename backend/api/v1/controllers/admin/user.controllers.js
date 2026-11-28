@@ -131,6 +131,7 @@ module.exports.detail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -260,6 +261,7 @@ module.exports.edit = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật thông tin người dùng thất bại!",
@@ -316,6 +318,7 @@ module.exports.delete = async (req, res) => {
       message: "Xoá người dùng thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Xoá người dùng thất bại!",
@@ -383,6 +386,7 @@ module.exports.changeStatus = async (req, res) => {
       message: "Cập nhật trạng thái thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật trạng thái thất bại!",
@@ -503,6 +507,7 @@ module.exports.changePassword = async (req, res) => {
       message: "Đổi mật khẩu thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Đổi mật khẩu thất bại!",

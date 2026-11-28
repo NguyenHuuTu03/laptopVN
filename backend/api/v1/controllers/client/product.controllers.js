@@ -143,6 +143,7 @@ module.exports.index = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",
@@ -169,6 +170,7 @@ module.exports.compare = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",
@@ -205,6 +207,7 @@ module.exports.detailProduct = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",
@@ -259,6 +262,7 @@ module.exports.suggest = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -310,6 +314,7 @@ module.exports.related = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",

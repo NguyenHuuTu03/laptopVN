@@ -14,6 +14,7 @@ module.exports.general = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại",
@@ -58,6 +59,7 @@ module.exports.updateGeneral = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật thất bại!",

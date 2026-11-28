@@ -62,6 +62,7 @@ module.exports.register = async (req, res) => {
       message: "Đăng ký thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Đăng ký thất bại!",
@@ -125,6 +126,7 @@ module.exports.login = async (req, res) => {
       message: "Đăng nhập thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Đăng nhập thất bại!",
@@ -142,6 +144,7 @@ module.exports.logout = async (req, res) => {
       message: "Đăng xuất thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lỗi server!",
@@ -187,6 +190,7 @@ module.exports.profile = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lỗi server",
@@ -231,6 +235,7 @@ module.exports.forgotPassword = async (req, res) => {
       message: "Gửi OTP thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lỗi server!",
@@ -280,6 +285,7 @@ module.exports.verifyOtp = async (req, res) => {
       message: "Xác minh mã OTP thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -351,6 +357,7 @@ module.exports.resetPassword = async (req, res) => {
       message: "Đổi mật khẩu thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Đổi mật khẩu thất bại!",
@@ -417,6 +424,7 @@ module.exports.changePassword = async (req, res) => {
       message: "Đổi mật khẩu thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Đổi mật khẩu thất bại!",
@@ -475,6 +483,7 @@ module.exports.updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật thông tin thất bại",

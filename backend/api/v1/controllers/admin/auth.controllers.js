@@ -85,6 +85,7 @@ module.exports.logout = async (req, res) => {
       message: "Đăng xuất thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lỗi server!",
@@ -124,7 +125,7 @@ module.exports.profile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.log("ADMIN PROFILE ERROR:", error);
+    console.log(error);
     res.json({
       code: 500,
       message: "Lỗi server",
@@ -175,6 +176,7 @@ module.exports.forgotPassword = async (req, res) => {
       message: "Gửi OTP thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lỗi server!",
@@ -224,6 +226,7 @@ module.exports.verifyOtp = async (req, res) => {
       message: "Xác minh mã OTP thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -295,6 +298,7 @@ module.exports.resetPassword = async (req, res) => {
       message: "Đổi mật khẩu thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Đổi mật khẩu thất bại!",

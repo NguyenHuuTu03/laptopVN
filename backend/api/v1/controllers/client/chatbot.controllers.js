@@ -32,9 +32,9 @@ module.exports.chat = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    console.error("Chatbot error:", error);
+    console.log(error);
 
-    return res.json({
+    res.json({
       code: 500,
       message: "Chatbot hiện không thể trả lời. Vui lòng thử lại.",
     });

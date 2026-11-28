@@ -197,6 +197,7 @@ module.exports.dashboard = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",

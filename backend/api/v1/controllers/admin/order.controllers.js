@@ -71,6 +71,7 @@ module.exports.index = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",
@@ -132,6 +133,7 @@ module.exports.detail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Lấy thông tin đơn hàng thất bại!",
@@ -193,7 +195,7 @@ module.exports.changeStatus = async (req, res) => {
       data: { order },
     });
   } catch (error) {
-    console.error("LỖI CHANGE STATUS:", error);
+    console.log(error);
     res.json({
       code: 500,
       message: "Thay đổi trạng thái đơn hàng thất bại!",

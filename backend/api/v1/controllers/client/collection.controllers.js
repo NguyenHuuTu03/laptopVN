@@ -165,7 +165,7 @@ module.exports.collections = async (req, res) => {
       },
     });
   } catch (error) {
-    console.log("ERROR:", error);
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",

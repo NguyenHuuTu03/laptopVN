@@ -30,6 +30,7 @@ module.exports.category = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",
@@ -60,6 +61,7 @@ module.exports.detail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 400,
       message: "Thất bại!",

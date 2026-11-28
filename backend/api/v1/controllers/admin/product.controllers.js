@@ -156,6 +156,7 @@ module.exports.changeStatus = async (req, res) => {
       message: "Cập nhật trạng thái thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Cập nhật trạng thái thất bại!",
@@ -353,6 +354,7 @@ module.exports.delete = async (req, res) => {
       message: "Xoá sản phẩm thành công!",
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Xoá sản phẩm thất bại!",
@@ -408,6 +410,7 @@ module.exports.detail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại!",

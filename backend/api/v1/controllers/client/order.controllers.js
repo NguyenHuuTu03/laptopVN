@@ -87,6 +87,7 @@ module.exports.checkout = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Không thể lấy thông tin đặt hàng!",
@@ -303,7 +304,8 @@ module.exports.applyCoupon = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.json({
+    console.log(error);
+    res.json({
       code: 500,
       message: "Áp dụng mã giảm giá thất bại!",
     });
@@ -614,6 +616,7 @@ module.exports.order = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Tạo đơn hàng thất bại!",
@@ -701,6 +704,7 @@ module.exports.myOrders = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Không thể lấy danh sách đơn hàng!",
@@ -819,6 +823,7 @@ module.exports.orderDetail = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Không thể lấy chi tiết đơn hàng!",
@@ -878,6 +883,7 @@ module.exports.cancel = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Huỷ đơn hàng thất bại!",
@@ -944,6 +950,7 @@ module.exports.buyNow = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thất bại",
