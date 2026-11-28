@@ -109,7 +109,7 @@ function CategoryView() {
           <div className="admin-categories__nav">
             <div className="admin-categories__search">
               <Search
-                placeholder="Tìm kiếm theo tên danh mục..."
+                placeholder="Tìm kiếm theo mã, tên danh mục..."
                 onSearch={handleSearch}
               />
             </div>

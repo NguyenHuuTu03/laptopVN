@@ -63,10 +63,12 @@ function UserCreate() {
       });
     }
   };
-  const optionRole = roles?.map((role) => ({
-    value: role._id,
-    label: role.title,
-  }));
+  const optionRole = roles
+    ?.filter((role) => role.slug !== "user")
+    .map((role) => ({
+      value: role._id,
+      label: role.title,
+    }));
   return (
     <>
       <div className="user-create">

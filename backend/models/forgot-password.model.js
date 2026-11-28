@@ -15,6 +15,6 @@ const forgotSchema = mongoose.Schema({
 const ForgotPassword = mongoose.model(
   "ForgotPassword",
   forgotSchema,
-  "forgot-password",
+  "forgot_password",
 );
 module.exports = ForgotPassword;

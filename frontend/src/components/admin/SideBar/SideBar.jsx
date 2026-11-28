@@ -43,7 +43,7 @@ function SideBar() {
     {
       key: "/admin/users",
       icon: <i className="fa-solid fa-users"></i>,
-      label: "Người dùng",
+      label: "Nhân viên",
       permission: "user-view",
     },
     {

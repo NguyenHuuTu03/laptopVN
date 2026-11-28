@@ -79,6 +79,12 @@ function ProductCreate() {
   });
 
   const handleSubmit = async (values) => {
+    if (!values.variants || values.variants.length === 0) {
+      notification.error({
+        title: "Vui lòng thêm ít nhất một phiên bản sản phẩm!",
+      });
+      return;
+    }
     try {
       setLoading(true);
       const data = new FormData();
@@ -99,7 +105,7 @@ function ProductCreate() {
         data.append("thumbnail", thumbnail);
       }
 
-      values.images.forEach((item) => {
+      values.images?.forEach((item) => {
         if (item.originFileObj) {
           data.append("images", item.originFileObj);
         }
@@ -240,6 +246,12 @@ function ProductCreate() {
                         name="thumbnail"
                         valuePropName="fileList"
                         getValueFromEvent={(e) => e?.fileList}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn ảnh đại diện sản phẩm!",
+                          },
+                        ]}
                       >
                         <Upload
                           listType="picture-card"
@@ -258,6 +270,12 @@ function ProductCreate() {
                         name="images"
                         valuePropName="fileList"
                         getValueFromEvent={(e) => e.fileList}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn ít nhất một ảnh phụ!",
+                          },
+                        ]}
                       >
                         <Upload
                           listType="picture-card"

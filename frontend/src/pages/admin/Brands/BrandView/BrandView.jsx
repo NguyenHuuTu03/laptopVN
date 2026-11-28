@@ -120,7 +120,7 @@ function BrandView() {
           <div className="admin-brands__nav">
             <div className="admin-brands__search">
               <Search
-                placeholder="Tìm kiếm theo tên thương hiệu..."
+                placeholder="Tìm kiếm theo mã, tên thương hiệu..."
                 onSearch={handleSearch}
               />
             </div>

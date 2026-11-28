@@ -85,7 +85,7 @@ function RoleView() {
           <div className="admin-roles__nav">
             <div className="admin-roles__search">
               <Search
-                placeholder="Tìm kiếm theo tên..."
+                placeholder="Tìm kiếm theo mã, tên nhóm quyền..."
                 onSearch={handleSearch}
               />
             </div>

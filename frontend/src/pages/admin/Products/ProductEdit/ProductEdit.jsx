@@ -17,7 +17,6 @@ import { Link, useParams } from "react-router-dom";
 import { getCategories } from "../../../../services/admin/category.services";
 import { getBrands } from "../../../../services/admin/brand.services";
 
-import "./ProductEdit.scss";
 import {
   getProduct,
   patchProduct,
@@ -228,16 +227,19 @@ function ProductEdit() {
                       >
                         <Input placeholder="Ví dụ: Laptop ASUS Vivobook 15" />
                       </Form.Item>
-                      <Form.Item label="Danh mục " name="categoryId">
+                      <Form.Item
+                        label="Danh mục "
+                        name="categoryId"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn danh mục sản phẩm!",
+                          },
+                        ]}
+                      >
                         <Select
                           options={optionCategories}
                           placeholder="Chọn danh mục "
-                          rules={[
-                            {
-                              required: true,
-                              message: "Vui lòng chọn danh mục sản phẩm!",
-                            },
-                          ]}
                         />
                       </Form.Item>
                       <Form.Item
@@ -302,6 +304,12 @@ function ProductEdit() {
                         name="thumbnail"
                         valuePropName="fileList"
                         getValueFromEvent={(e) => e?.fileList}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn ảnh đại diện sản phẩm!",
+                          },
+                        ]}
                       >
                         <Upload
                           listType="picture-card"
@@ -320,6 +328,12 @@ function ProductEdit() {
                         name="images"
                         valuePropName="fileList"
                         getValueFromEvent={(e) => e.fileList}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn ít nhất một ảnh phụ!",
+                          },
+                        ]}
                       >
                         <Upload
                           listType="picture-card"

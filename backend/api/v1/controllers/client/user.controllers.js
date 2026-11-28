@@ -27,9 +27,15 @@ module.exports.register = async (req, res) => {
 
     const role = await Roles.findOne({
       slug: "user",
+      deleted: false,
+    });
+
+    const totalCustomers = await Users.countDocuments({
+      userCode: { $regex: "^KH" },
     });
 
     const user = new Users({
+      userCode: "KH" + (totalCustomers + 1),
       fullName: req.body.fullName,
       email: req.body.email,
       password: hashPassword,

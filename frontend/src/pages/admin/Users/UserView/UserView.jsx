@@ -96,13 +96,13 @@ function UserView() {
       <div className="admin-users">
         <div className="admin-users__header">
           <div className="admin-users__title">
-            <h1>Quản lý người dùng</h1>
+            <h1>Quản lý nhân viên</h1>
           </div>
 
           <div className="admin-users__nav">
             <div className="admin-users__search">
               <Search
-                placeholder="Tìm kiếm theo tên hoặc email..."
+                placeholder="Tìm kiếm theo mã, tên hoặc email..."
                 onSearch={handleSearch}
               />
             </div>

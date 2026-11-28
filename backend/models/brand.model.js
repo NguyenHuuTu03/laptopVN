@@ -4,6 +4,7 @@ mongoose.plugin(slug);
 
 const brandSchema = new mongoose.Schema(
   {
+    brandCode: String,
     title: String,
     thumbnail: String,
     description: String,
@@ -19,12 +20,7 @@ const brandSchema = new mongoose.Schema(
       default: false,
     },
     deletedAt: Date,
-    createdBy: String,
-    updatedBy: {
-      type: Array,
-      default: [],
-    },
-    deletedBy: String,
+
     slug: {
       type: String,
       slug: "title",

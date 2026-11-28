@@ -488,15 +488,21 @@ module.exports.update = async (req, res) => {
       status: "active",
     });
 
+    if (!variant) {
+      return res.json({
+        code: 404,
+        message: "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!",
+      });
+    }
+
     if (qty > variant.stock) {
       return res.json({
         code: 400,
-        message: `Chỉ còn ${variant.stock} sản phẩm`,
+        message: `Sản phẩm chỉ còn ${variant.stock} sản phẩm trong kho!`,
       });
     }
 
     cartItem.quantity = qty;
-
     await cartItem.save();
 
     const item = {

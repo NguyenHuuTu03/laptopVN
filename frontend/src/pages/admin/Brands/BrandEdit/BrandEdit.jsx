@@ -177,6 +177,12 @@ function BrandEdit() {
                         name="thumbnail"
                         valuePropName="fileList"
                         getValueFromEvent={(e) => e?.fileList}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn ảnh đại diện thương hiệu!",
+                          },
+                        ]}
                       >
                         <Upload
                           listType="picture-card"

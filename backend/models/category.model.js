@@ -4,6 +4,7 @@ mongoose.plugin(slug);
 
 const categorySchema = new mongoose.Schema(
   {
+    categoryCode: String,
     title: String,
     description: String,
     thumbnail: String,
@@ -23,12 +24,6 @@ const categorySchema = new mongoose.Schema(
       default: false,
     },
     deletedAt: Date,
-    createdBy: String,
-    updatedBy: {
-      type: Array,
-      default: [],
-    },
-    deletedBy: String,
   },
   { timestamps: true },
 );

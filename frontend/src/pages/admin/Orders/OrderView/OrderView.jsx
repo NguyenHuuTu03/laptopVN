@@ -124,7 +124,7 @@ function OrderView() {
           <div className="admin-orders__nav">
             <div className="admin-orders__search">
               <Search
-                placeholder="Tìm kiếm theo số điện thoại..."
+                placeholder="Tìm kiếm theo mã, số điện thoại..."
                 onSearch={handleSearch}
               />
             </div>

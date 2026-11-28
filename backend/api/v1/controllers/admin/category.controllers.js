@@ -14,7 +14,11 @@ module.exports.index = async (req, res) => {
       const keywordRegex = new RegExp(req.query.keyword, "i");
       const slug = convertHelpers.convertToSlug(req.query.keyword);
       const slugRegex = new RegExp(slug, "i");
-      find.$or = [{ title: keywordRegex }, { slug: slugRegex }];
+      find.$or = [
+        { title: keywordRegex },
+        { slug: slugRegex },
+        { categoryCode: req.query.keyword.toUpperCase() },
+      ];
     }
     // search
 
@@ -136,6 +140,7 @@ module.exports.create = async (req, res) => {
     const totalCategories = await Categories.countDocuments();
 
     const category = new Categories({
+      categoryCode: "DM" + (totalCategories + 1),
       title: req.body.title,
       description: req.body.description,
       thumbnail: req.body.thumbnail || "",

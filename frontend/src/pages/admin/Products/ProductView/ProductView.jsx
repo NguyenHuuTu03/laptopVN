@@ -145,7 +145,7 @@ function Products() {
           <div className="admin-products__nav">
             <div className="admin-products__search">
               <Search
-                placeholder="Tìm kiếm theo tên sản phẩm..."
+                placeholder="Tìm kiếm theo mã, tên sản phẩm..."
                 onSearch={handleSearch}
               />
             </div>

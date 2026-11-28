@@ -18,7 +18,11 @@ module.exports.index = async (req, res) => {
       const keywordRegex = new RegExp(req.query.keyword, "i");
       const slug = convertHelpers.convertToSlug(req.query.keyword);
       const slugRegex = new RegExp(slug, "i");
-      find.$or = [{ title: keywordRegex }, { slug: slugRegex }];
+      find.$or = [
+        { title: keywordRegex },
+        { slug: slugRegex },
+        { productCode: req.query.keyword.toUpperCase() },
+      ];
     }
     // search
 
@@ -177,14 +181,15 @@ module.exports.create = async (req, res) => {
     }
     const totalProduct = await Products.countDocuments();
     const product = new Products({
+      productCode: "SP" + (totalProduct + 1),
       title: req.body.title,
       categoryId: req.body.categoryId,
       brandId: req.body.brandId,
       description: req.body.description,
       images: req.body.images,
-      thumbnail: req.body.thumbnail[0] || "",
+      thumbnail: req.body.thumbnail?.[0] || "",
       position: req.body.position || totalProduct + 1,
-      specifications: JSON.parse(req.body.specifications),
+      specifications: JSON.parse(req.body.specifications) || [],
       warranty: req.body.warranty,
       featured: req.body.featured,
     });
@@ -199,7 +204,11 @@ module.exports.create = async (req, res) => {
         discount: variant.discount || 0,
         stock: variant.stock,
         attributes: variant.attributes,
-        thumbnail: product.images[index],
+        thumbnail:
+          variant.thumbnail ||
+          product.images?.[index] ||
+          product.thumbnail ||
+          "",
       });
       await variantData.save();
     }
@@ -212,6 +221,7 @@ module.exports.create = async (req, res) => {
       },
     });
   } catch (error) {
+    console.log(error);
     res.json({
       code: 500,
       message: "Thêm sản phẩm thất bại!",

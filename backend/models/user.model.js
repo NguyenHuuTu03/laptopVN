@@ -4,6 +4,7 @@ mongoose.plugin(slug);
 
 const userSchema = new mongoose.Schema(
   {
+    userCode: String,
     fullName: String,
     email: String,
     password: String,

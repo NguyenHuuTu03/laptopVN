@@ -41,7 +41,7 @@ function Setting() {
               ]
             : [],
 
-          banner: data.banner.map((item, index) => ({
+          banner: (data.banner || []).map((item, index) => ({
             uid: `${index}`,
             name: `banner-${index}`,
             status: "done",
@@ -192,6 +192,12 @@ function Setting() {
                 name="logo"
                 valuePropName="fileList"
                 getValueFromEvent={(e) => e.fileList}
+                rules={[
+                  {
+                    required: true,
+                    message: "Vui lòng chọn logo website!",
+                  },
+                ]}
               >
                 <Upload
                   listType="picture-card"
@@ -210,6 +216,12 @@ function Setting() {
                 name="banner"
                 valuePropName="fileList"
                 getValueFromEvent={(e) => e.fileList}
+                rules={[
+                  {
+                    required: true,
+                    message: "Vui lòng chọn ít nhất một ảnh banner!",
+                  },
+                ]}
               >
                 <Upload
                   listType="picture-card"

@@ -14,7 +14,11 @@ module.exports.index = async (req, res) => {
     if (req.query.keyword) {
       const keywordRegex = new RegExp(req.query.keyword, "i");
 
-      find.$or = [{ fullName: keywordRegex }, { email: keywordRegex }];
+      find.$or = [
+        { fullName: keywordRegex },
+        { email: keywordRegex },
+        { userCode: req.query.keyword.toUpperCase() },
+      ];
     }
     //search
 
@@ -46,6 +50,17 @@ module.exports.index = async (req, res) => {
 
     const totalPages = Math.ceil(totalUsers / limit);
     //pagination
+
+    const roleIdUser = await Roles.findOne({
+      deleted: false,
+      slug: "user",
+    });
+
+    if (roleIdUser) {
+      find.roleId = {
+        $ne: roleIdUser._id,
+      };
+    }
 
     const users = await Users.find(find)
       .select("-password")
@@ -133,12 +148,32 @@ module.exports.create = async (req, res) => {
     if (existUser) {
       return res.json({
         code: 400,
-        message: "Email đã được sử dụng",
+        message: "Email đã tồn tại!",
       });
     }
+    const role = await Roles.findOne({
+      _id: req.body.roleId,
+      deleted: false,
+    });
+    if (!role) {
+      return res.json({
+        code: 400,
+        message: "Vai trò không hợp lệ!",
+      });
+    }
+
+    const roleTitle = role.title.trim().toLowerCase();
+    const isAdmin = roleTitle === "admin" || roleTitle === "quản trị viên";
+
+    const prefix = isAdmin ? "AD" : "NV";
+
     const hashedPassword = await bcrypt.hash(req.body.password, 10);
+    const totalByPrefix = await Users.countDocuments({
+      userCode: { $regex: `^${prefix}` },
+    });
 
     const user = new Users({
+      userCode: prefix + (totalByPrefix + 1),
       fullName: req.body.fullName,
       email: req.body.email,
       password: hashedPassword,

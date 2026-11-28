@@ -100,7 +100,7 @@ function CategoryCreate() {
           </div>
 
           <div className="category-create__nav">
-            <Link to="/admin/brands" className="category-create__back">
+            <Link to="/admin/categories" className="category-create__back">
               <i className="fa-solid fa-arrow-left"></i>
               Quay lại
             </Link>
@@ -171,6 +171,12 @@ function CategoryCreate() {
                         name="thumbnail"
                         valuePropName="fileList"
                         getValueFromEvent={(e) => e?.fileList}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn ảnh đại diện danh mục!",
+                          },
+                        ]}
                       >
                         <Upload
                           listType="picture-card"

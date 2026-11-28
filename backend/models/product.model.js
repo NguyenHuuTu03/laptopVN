@@ -4,6 +4,7 @@ mongoose.plugin(slug);
 
 const productSchema = new mongoose.Schema(
   {
+    productCode: String,
     title: String,
     categoryId: String,
     brandId: String,
@@ -40,12 +41,6 @@ const productSchema = new mongoose.Schema(
       default: false,
     },
     deletedAt: Date,
-    createdBy: String,
-    updatedBy: {
-      type: Array,
-      default: [],
-    },
-    deletedBy: String,
   },
   {
     timestamps: true,

@@ -203,7 +203,15 @@ function Header() {
               >
                 <div className="header__user">
                   <Space>
-                    <UserOutlined />
+                    {user.avatar ? (
+                      <img
+                        src={user.avatar}
+                        alt={user.fullName}
+                        className="header__user-avatar"
+                      />
+                    ) : (
+                      <UserOutlined />
+                    )}
                     <span>{user.fullName}</span>
                   </Space>
                 </div>

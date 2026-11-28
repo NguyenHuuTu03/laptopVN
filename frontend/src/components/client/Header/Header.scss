@@ -178,6 +178,17 @@
       align-items: center;
     }
 
+    // Avatar người dùng
+    .header__user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #e5e5e5;
+      display: block;
+      flex-shrink: 0;
+    }
+
     .anticon-user {
       font-size: 20px;
     }
@@ -334,6 +345,12 @@
       a {
         width: 40px;
         padding: 0;
+      }
+    }
+    &__user {
+      .header__user-avatar {
+        width: 30px;
+        height: 30px;
       }
     }
 

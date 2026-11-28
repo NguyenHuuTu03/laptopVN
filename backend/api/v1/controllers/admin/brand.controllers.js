@@ -14,7 +14,11 @@ module.exports.index = async (req, res) => {
       const keywordRegex = new RegExp(req.query.keyword, "i");
       const slug = convertHelpers.convertToSlug(req.query.keyword);
       const slugRegex = new RegExp(slug, "i");
-      find.$or = [{ title: keywordRegex }, { slug: slugRegex }];
+      find.$or = [
+        { title: keywordRegex },
+        { slug: slugRegex },
+        { brandCode: req.query.keyword.toUpperCase() },
+      ];
     }
     //search
 
@@ -134,6 +138,7 @@ module.exports.create = async (req, res) => {
     }
     const totalBrand = await Brands.countDocuments();
     const brand = new Brands({
+      brandCode: "TH" + (totalBrand + 1),
       title: req.body.title,
       thumbnail: req.body.thumbnail || "",
       description: req.body.description || "",

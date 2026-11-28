@@ -4,6 +4,7 @@ mongoose.plugin(slug);
 
 const roleSchema = new mongoose.Schema(
   {
+    roleCode: String,
     title: String,
     description: String,
     permissions: {

@@ -15,7 +15,10 @@ module.exports.index = async (req, res) => {
 
     //search
     if (req.query.keyword) {
-      find.shippingPhone = req.query.keyword;
+      find.$or = [
+        { shippingPhone: req.query.keyword },
+        { orderCode: req.query.keyword.toUpperCase() },
+      ];
     }
     //search
 

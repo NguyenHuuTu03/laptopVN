@@ -11,7 +11,10 @@ module.exports.index = async (req, res) => {
     //search
     if (req.query.keyword) {
       const keywordRegex = new RegExp(req.query.keyword, "i");
-      find.title = keywordRegex;
+      find.$or = [
+        { title: keywordRegex },
+        { roleCode: req.query.keyword.toUpperCase() },
+      ];
     }
     //search
 
@@ -106,15 +109,21 @@ module.exports.create = async (req, res) => {
     if (exitsRole) {
       return res.json({
         code: 400,
-        message: "Vai trò đã tồn tại",
+        message: "Nhóm quyền đã tồn tại",
       });
     }
-    const role = new Roles(req.body);
+    const totalRoles = await Roles.countDocuments();
+    const role = new Roles({
+      roleCode: "VT" + (totalRoles + 1),
+      title: req.body.title,
+      description: req.body.description || "",
+      permissions: req.body.permissions || [],
+    });
     await role.save();
 
     res.json({
       code: 200,
-      message: "Thêm vai trò thành công!",
+      message: "Thêm nhóm quyền thành công!",
     });
   } catch (error) {
     res.json({

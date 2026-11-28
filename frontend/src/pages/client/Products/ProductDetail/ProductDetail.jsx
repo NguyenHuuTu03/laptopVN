@@ -114,7 +114,7 @@ function ProductDetail() {
     data?.variants?.[0] ||
     null;
 
-  const isCurrentInStock = isVariantInStock(selectedVariant); // kiểm tra phiên bản lựa chọn còn hàng k
+  const isCurrentInStock = isVariantInStock(selectedVariant);
 
   const handleVersionChange = (newVersion) => {
     setSelectedVersion(newVersion);
@@ -129,7 +129,6 @@ function ProductDetail() {
       return color === selectedColor;
     });
 
-    // Nếu màu đang chọn KHÔNG thuộc version mới -> Tự nhảy sang màu khả dụng đầu tiên
     if (!isColorStillAvailable && availableVariants?.length > 0) {
       const firstAvailableColor = getVariantAttributes(
         availableVariants[0],
@@ -138,7 +137,6 @@ function ProductDetail() {
     }
   };
 
-  // Khi chọn lại Màu sắc
   const handleColorChange = (newColor) => {
     setSelectedColor(newColor);
   };
@@ -345,8 +343,10 @@ function ProductDetail() {
               </div>
 
               <div className="product-detail__content">
-                <ProductDescription data={data} />
-                <ProductSpecifications data={data} />
+                {data?.description && <ProductDescription data={data} />}
+                {data?.specifications?.length > 0 && (
+                  <ProductSpecifications data={data} />
+                )}
               </div>
             </div>
 

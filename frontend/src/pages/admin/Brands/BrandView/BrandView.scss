@@ -129,8 +129,15 @@
     border: 1px solid #1677ff;
     border-radius: 7px;
 
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
 
     i {
       font-size: 13px;
@@ -138,20 +145,19 @@
 
     p {
       margin: 0;
-
       font-size: 14px;
       font-weight: 500;
-      white-space: nowrap;
     }
 
     &:hover {
-      background: #4096ff;
-      border-color: #4096ff;
-      box-shadow: 0 4px 10px rgba(22, 119, 255, 0.2);
+      color: #fff;
+      background: #0958d9;
+      border-color: #0958d9;
     }
 
     &:active {
-      transform: translateY(1px);
+      background: #0958d9;
+      border-color: #0958d9;
     }
   }
 

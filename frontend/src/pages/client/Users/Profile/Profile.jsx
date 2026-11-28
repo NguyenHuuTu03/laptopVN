@@ -131,7 +131,14 @@ function Profile() {
       if (result.code === 200) {
         const profile = await getProfile();
         if (profile.code === 200) {
-          setUser(profile.data.user);
+          const updatedUser = profile.data.user;
+          setUser(updatedUser);
+          dispatch(
+            setClientAuth({
+              isLoggedIn: true,
+              user: updatedUser,
+            }),
+          );
           notification.success({
             title: result.message,
           });

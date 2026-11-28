@@ -7,6 +7,7 @@ import {
 } from "../../../services/client/cart.services";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { notification } from "antd";
 
 import "./Cart.scss";
 import {
@@ -22,6 +23,8 @@ function Cart() {
 
   const { isLoggedIn } = useSelector((state) => state.authReducer.client);
   const cartItems = useSelector((state) => state.cartReducer);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const updateCartData = (result) => {
     if (result.code === 200) {
@@ -86,59 +89,104 @@ function Cart() {
     return `${new Intl.NumberFormat("vi-VN").format(price)}đ`;
   };
 
-  const dispatch = useDispatch();
-  const handleUpQuantity = async (index) => {
-    if (data[index].quantity < data[index].stock) {
+  const handleQuantity = async (index, newQuantity) => {
+    const item = data[index];
+    try {
       if (!isLoggedIn) {
         dispatch(
           updateQuantity({
-            productId: data[index].productId,
-            variantId: data[index].variantId,
-            quantity: data[index].quantity + 1,
+            productId: item.productId,
+            variantId: item.variantId,
+            quantity: newQuantity,
           }),
         );
-      } else {
-        const result = await updateQuantityCart(
-          data[index].cartItemId,
-          data[index].quantity + 1,
-        );
-        if (result.code === 200) {
-          const cartResult = await getCart();
-
-          if (cartResult.code === 200) {
-            dispatch(setCart(cartResult.data.items));
-            setData(cartResult.data.items);
-            setSummary(cartResult.data.summary);
-          }
-        }
+        return;
       }
+      const result = await updateQuantityCart(item.cartItemId, newQuantity);
+      if (result.code === 200) {
+        const cartResult = await getCart();
+        if (cartResult.code === 200) {
+          dispatch(setCart(cartResult.data.items));
+          updateCartData(cartResult);
+        }
+      } else {
+        notification.error({
+          title: result.message,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      notification.error({
+        message: "Có lỗi xảy ra khi cập nhật số lượng!",
+      });
+    }
+    // if (!isLoggedIn) {
+    //   dispatch(
+    //     updateQuantity({
+    //       productId: item.productId,
+    //       variantId: item.variantId,
+    //       quantity: newQuantity,
+    //     }),
+    //   );
+    // } else {
+    //   const result = await updateQuantityCart(item.cartItemId, newQuantity);
+    //   if (result.code === 200) {
+    //     const cartResult = await getCart();
+    //     if (cartResult.code === 200) {
+    //       dispatch(setCart(cartResult.data.items));
+    //       updateCartData(cartResult);
+    //     }
+    //   }
+    // }
+  };
+
+  const handleUpQuantity = async (index) => {
+    const currentQty = Number(data[index].quantity) || 1;
+    if (currentQty < data[index].stock) {
+      await handleQuantity(index, currentQty + 1);
     }
   };
   const handleDownQuantity = async (index) => {
-    if (data[index].quantity > 1) {
-      if (!isLoggedIn) {
-        dispatch(
-          updateQuantity({
-            productId: data[index].productId,
-            variantId: data[index].variantId,
-            quantity: data[index].quantity - 1,
-          }),
-        );
-      } else {
-        const result = await updateQuantityCart(
-          data[index].cartItemId,
-          data[index].quantity - 1,
-        );
-        if (result.code === 200) {
-          const cartResult = await getCart();
+    const currentQty = Number(data[index].quantity) || 1;
+    if (currentQty > 1) {
+      await handleQuantity(index, currentQty - 1);
+    }
+  };
 
-          if (cartResult.code === 200) {
-            dispatch(setCart(cartResult.data.items));
-            setData(cartResult.data.items);
-            setSummary(cartResult.data.summary);
-          }
-        }
-      }
+  const handleChangeQuantity = (index, e) => {
+    const value = e.target.value;
+
+    setData((prev) =>
+      prev.map((item, i) =>
+        i === index ? { ...item, quantity: value } : item,
+      ),
+    );
+  };
+
+  const handleCommitQuantity = async (index) => {
+    const item = data[index];
+    let finalQty = Number(item.quantity);
+    if (finalQty < 1) {
+      notification.error({
+        title: "Số lượng không hợp lệ!",
+      });
+      finalQty = 1;
+    } else if (finalQty > item.stock) {
+      notification.error({
+        title: `Sản phẩm chỉ còn ${item.stock} sản phẩm trong kho!`,
+      });
+      finalQty = item.stock;
+    }
+    setData((prev) =>
+      prev.map((el, i) => (i === index ? { ...el, quantity: finalQty } : el)),
+    );
+
+    await handleQuantity(index, finalQty);
+  };
+
+  const handleKeyDown = (index, e) => {
+    if (e.key === "Enter") {
+      e.target.blur();
     }
   };
 
@@ -160,12 +208,12 @@ function Cart() {
           dispatch(setCart(cartResult.data.items));
           setData(cartResult.data.items);
           setSummary(cartResult.data.summary);
+          updateCartData(cartResult);
         }
       }
     }
   };
 
-  const navigate = useNavigate();
   const handleSubmit = () => {
     if (!isLoggedIn) {
       navigate("/users/login");
@@ -224,7 +272,18 @@ function Cart() {
                                 </button>
                               </span>
 
-                              <span>{item.quantity}</span>
+                              <span>
+                                <input
+                                  type="number"
+                                  className="quantity-input"
+                                  value={item.quantity}
+                                  onChange={(e) =>
+                                    handleChangeQuantity(index, e)
+                                  }
+                                  onBlur={() => handleCommitQuantity(index)}
+                                  onKeyDown={(e) => handleKeyDown(index, e)}
+                                />
+                              </span>
                               <span>
                                 <button
                                   className="up-quantity"
