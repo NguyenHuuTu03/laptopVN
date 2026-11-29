@@ -40,6 +40,7 @@ module.exports.updateGeneral = async (req, res) => {
     }
 
     req.body.banner = result;
+    req.body.updatedBy = req.userId;
     await Setting.updateOne(
       {
         deleted: false,

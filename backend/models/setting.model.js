@@ -10,10 +10,7 @@ const settingSchema = mongoose.Schema(
     footer: String,
     logo: String,
     banner: Array,
-    deleted: {
-      type: Boolean,
-      default: false,
-    },
+    updatedBy: String,
   },
   {
     timestamps: true,
