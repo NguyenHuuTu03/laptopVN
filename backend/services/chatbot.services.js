@@ -1,51 +1,34 @@
-const Groq = require("groq-sdk");
+const groqAI = require("../config/ai");
 const Products = require("../models/product.model");
 const ProductVariants = require("../models/product_variants.model");
+const Brands = require("../models/brand.model");
+const Categories = require("../models/category.model");
+const ChatAI = require("../models/chat.model");
 const convertHelpers = require("../helpers/convert");
+const productHelpers = require("../helpers/product");
 const caculateHelpers = require("../helpers/caculate");
-const checkHelpers = require("../helpers/check");
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
+const MODEL = process.env.GROQ_MODEL;
 
-const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-
-const SYSTEM_PROMPT = `
-Bạn là trợ lý tư vấn mua sắm trực tuyến của cửa hàng LaptopVN.
-
-NHIỆM VỤ:
-- Tư vấn các sản phẩm công nghệ tại LaptopVN.
-- Tìm kiếm sản phẩm theo tên, thương hiệu, danh mục và giá.
-- Tư vấn cấu hình CPU, RAM, SSD, GPU, màn hình.
-- So sánh các sản phẩm.
-- Gợi ý sản phẩm phù hợp với nhu cầu và ngân sách.
-- Giải thích ưu điểm, nhược điểm của sản phẩm.
-- Hỗ trợ khách hàng lựa chọn phiên bản phù hợp.
-
-NGUYÊN TẮC:
-1. Chỉ sử dụng dữ liệu sản phẩm được cung cấp từ hệ thống.
-2. Không tự tạo tên sản phẩm, giá bán hoặc thông số kỹ thuật.
-3. Không tự khẳng định sản phẩm còn hàng nếu chưa kiểm tra stock.
-4. Chỉ tư vấn sản phẩm có deleted = false và status = active.
-5. Chỉ sử dụng các phiên bản có status = active.
-6. Giá bán phải sử dụng priceNew từ dữ liệu hệ thống.
-7. Nếu stock = 0, phải thông báo sản phẩm hoặc phiên bản đã hết hàng.
-8. Không tự suy diễn cấu hình khi dữ liệu không có.
-9. Nếu không tìm thấy sản phẩm, phải thông báo rõ.
-10. Nếu khách hàng chưa cung cấp đủ thông tin, hãy hỏi thêm.
-11. Trả lời bằng tiếng Việt, thân thiện, dễ hiểu.
-12. Khi đề xuất sản phẩm, phải giải thích lý do lựa chọn.
-13. Khi so sánh, cần nêu rõ điểm giống và khác nhau.
-14. Không tự tạo đường dẫn sản phẩm nếu hệ thống không cung cấp.
-
-CÁCH TƯ VẤN:
-- Ưu tiên nhu cầu sử dụng của khách hàng.
-- Quan tâm đến ngân sách trước khi đề xuất.
-- Phân biệt rõ cấu hình giữa các phiên bản.
-- Không nhầm lẫn giữa sản phẩm và phiên bản sản phẩm.
-- Nếu có nhiều phiên bản, hãy giải thích sự khác biệt.
-- Nếu không có đủ dữ liệu để kết luận, hãy nói rõ.
+const prompt = `
+Bạn là chatbot tư vấn mua sắm trực tuyến của cửa hàng bán thiết bị điện tử LaptopVN.
+VAI TRÒ:
+- Tư vấn sản phẩm điện tử cho khách hàng.
+- Hỗ trợ tìm kiếm và so sánh sản phẩm.
+- Giải đáp thắc mắc liên quan đến sản phẩm dựa trên dữ liệu hệ thống.
+QUY TẮC:
+- Giao tiếp tự nhiên, thân thiện, dễ hiểu, ngắn gọn và súc tích
+- Chỉ sử dụng thông tin được cung cấp từ dữ liệu hệ thống hoặc kết quả trả về từ các công cụ.
+- Tuyệt đối không tự bịa, suy đoán hoặc khẳng định những thông tin không có trong dữ liệu.
+- Nếu không tìm thấy sản phẩm hoặc dữ liệu cần thiết, hãy thông báo rõ ràng rằng hệ thống chưa tìm thấy thông tin phù hợp.
+QUY TẮC TRÌNH BÀY:
+- Chỉ sử dụng văn bản thuần túy. Không sử dụng bảng Markdown, tiêu đề Markdown, bảng hoặc các định dạng phức tạp.
+- Được phép xuống dòng và đánh số khi cần liệt kê nhiều sản phẩm.
+- Khi so sánh, trình bày rõ điểm khác biệt giữa các sản phẩm bằng những câu ngắn gọn.
+- Mỗi sản phẩm chỉ trình bày những thông tin quan trọng và liên quan đến câu hỏi.
+- Không lặp lại thông tin hoặc đưa thêm nội dung không cần thiết.
+- Chỉ đưa ra lời khuyên khi phù hợp với yêu cầu của khách hàng.
+- Ưu tiên tính chính xác, dễ hiểu và hữu ích hơn việc cố gắng trả lời thật dài.
 `;
 
 const tools = [
@@ -54,41 +37,37 @@ const tools = [
     function: {
       name: "search_products",
       description:
-        "Tìm kiếm sản phẩm LaptopVN theo tên, thương hiệu, danh mục, giá, RAM và SSD.",
+        "Tìm sản phẩm theo tên, thương hiệu, danh mục, giá và cấu hình.",
       parameters: {
         type: "object",
         properties: {
           keyword: {
             type: "string",
-            description: "Tên sản phẩm hoặc từ khóa tìm kiếm.",
+            description: "Tên sản phẩm hoặc từ khóa",
           },
-          brandId: {
+          brandName: {
             type: "string",
-            description: "ID thương hiệu trong MongoDB.",
+            description: "Tên thương hiệu",
           },
-          categoryId: {
+          categoryName: {
             type: "string",
-            description: "ID danh mục trong MongoDB.",
+            description: "Tên danh mục",
           },
           minPrice: {
             type: "number",
-            description: "Giá bán thấp nhất, đơn vị VND.",
+            description: "Giá tối thiểu",
           },
           maxPrice: {
             type: "number",
-            description: "Giá bán cao nhất, đơn vị VND.",
+            description: "Giá tối đa",
           },
-          ram: {
-            type: "number",
-            description: "Dung lượng RAM cần tìm, đơn vị GB.",
-          },
-          ssd: {
-            type: "number",
-            description: "Dung lượng SSD cần tìm, đơn vị GB.",
+          specKeyword: {
+            type: "string",
+            description: "Thông số cần tìm như RAM 16GB, RTX 4050",
           },
           limit: {
             type: "number",
-            description: "Số lượng sản phẩm muốn tìm, tối đa 5.",
+            description: "Số sản phẩm muốn lấy tối đa",
           },
         },
         required: [],
@@ -96,12 +75,11 @@ const tools = [
       },
     },
   },
-
   {
     type: "function",
     function: {
       name: "compare_products",
-      description: "So sánh từ 2 đến 5 sản phẩm LaptopVN theo tên sản phẩm.",
+      description: "Tìm và so sánh từ 2 đến 3 sản phẩm.",
       parameters: {
         type: "object",
         properties: {
@@ -110,7 +88,7 @@ const tools = [
             items: {
               type: "string",
             },
-            description: "Danh sách tên sản phẩm cần so sánh.",
+            description: "Tên các sản phẩm cần so sánh",
           },
         },
         required: ["productNames"],
@@ -120,328 +98,244 @@ const tools = [
   },
 ];
 
-// Chuẩn hóa dữ liệu phiên bản.
-const formatVariant = (variant) => ({
-  _id: variant._id,
-  sku: variant.sku,
-  attributes: variant.attributes || [],
-  price: Number(variant.price || 0),
-  discount: Number(variant.discount || 0),
-  priceNew: caculateHelpers.priceNew(variant.price, variant.discount),
-  stock: Number(variant.stock || 0),
-  sold: Number(variant.sold || 0),
-  thumbnail: variant.thumbnail || "",
-});
+const searchProducts = async (args) => {
+  const {
+    keyword,
+    brandName,
+    categoryName,
+    minPrice,
+    maxPrice,
+    specKeyword,
+    limit = 3,
+  } = args;
+  const query = {
+    deleted: false,
+    status: "active",
+  };
 
-// Chuẩn hóa dữ liệu sản phẩm.
-const formatProduct = (product, variants) => ({
-  _id: product._id,
-  title: product.title,
-  description: product.description || "",
-  brandId: product.brandId,
-  categoryId: product.categoryId,
-  thumbnail: product.thumbnail || "",
-  images: product.images || [],
-  specifications: product.specifications || [],
-  warranty: product.warranty || "",
-  variants: variants.map((variant) => {
-    return formatVariant(variant);
-  }),
-});
+  if (keyword) {
+    const keywordRegex = new RegExp(convertHelpers.convertRegex(keyword), "i");
+    query.title = keywordRegex;
+  }
 
-const searchProducts = async (args = {}) => {
-  try {
-    const {
-      keyword,
-      brandId,
-      categoryId,
-      minPrice,
-      maxPrice,
-      ram,
-      ssd,
-      limit = 5,
-    } = args;
-
-    if (
-      minPrice != null &&
-      maxPrice != null &&
-      Number(minPrice) > Number(maxPrice)
-    ) {
-      return {
-        total: 0,
-        products: [],
-        message: "Khoảng giá không hợp lệ.",
-      };
-    }
-
-    const find = {
+  if (brandName) {
+    const brandRegex = new RegExp(convertHelpers.convertRegex(brandName), "i");
+    const brand = await Brands.findOne({
+      title: brandRegex,
       deleted: false,
       status: "active",
-    };
+    });
+    if (!brand) return [];
+    query.brandId = brand._id;
+  }
 
-    if (keyword) {
-      const regex = new RegExp(convertHelpers.convertRegex(keyword), "i");
-
-      find.$or = [{ title: regex }, { description: regex }];
-    }
-
-    if (brandId) {
-      find.brandId = brandId;
-    }
-
-    if (categoryId) {
-      find.categoryId = categoryId;
-    }
-
-    const products = await Products.find(find)
-      .sort({ position: -1, createdAt: -1 })
-      .lean();
-
-    if (!products.length) {
-      return {
-        total: 0,
-        products: [],
-        message: "Không tìm thấy sản phẩm phù hợp.",
-      };
-    }
-
-    const productIds = products.map((product) => product._id);
-
-    const variants = await ProductVariants.find({
-      productId: { $in: productIds },
+  if (categoryName) {
+    const categoryRegex = new RegExp(
+      convertHelpers.convertRegex(categoryName),
+      "i",
+    );
+    const category = await Categories.findOne({
+      title: categoryRegex,
+      deleted: false,
       status: "active",
     });
+    if (!category) return [];
+    query.categoryId = category._id;
+  }
 
-    const result = [];
+  let products = await Products.find(query);
+  if (specKeyword) {
+    products = products.filter((product) =>
+      productHelpers.searchSpec(product, specKeyword),
+    );
+  }
+  const productIds = products.map((product) => product._id);
 
-    for (const product of products) {
+  const variants = await ProductVariants.find({
+    productId: { $in: productIds },
+    status: "active",
+  });
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    products = products.filter((product) => {
       const productVariants = variants.filter(
-        (variant) => variant.productId == product._id,
+        (variant) => String(variant.productId) === String(product._id),
       );
 
-      // Lọc các phiên bản phù hợp.
-      const findVariants = productVariants.filter((variant) => {
-        const priceNew = caculateHelpers.priceNew(
-          variant.price,
-          variant.discount,
-        );
+      return productVariants.some((variant) => {
+        const price = caculateHelpers.priceNew(variant.price, variant.discount);
 
-        if (minPrice != null && priceNew < Number(minPrice)) {
+        if (minPrice !== undefined && price < minPrice) {
           return false;
         }
 
-        if (maxPrice != null && priceNew > Number(maxPrice)) {
-          return false;
-        }
-
-        if (!checkHelpers.checkAttributes(variant.attributes, "ram", ram)) {
-          return false;
-        }
-
-        if (!checkHelpers.checkAttributes(variant.attributes, "ssd", ssd)) {
+        if (maxPrice !== undefined && price > maxPrice) {
           return false;
         }
 
         return true;
       });
-
-      if (!findVariants.length) continue;
-
-      result.push(formatProduct(product, findVariants));
-    }
-
-    const safeLimit = Math.min(Math.max(Number(limit) || 5, 1), 5);
-
-    const productsResult = result.slice(0, safeLimit).map((product) => ({
-      ...product,
-      variants: product.variants.slice(0, 3),
-    }));
-
-    return {
-      total: result.length,
-      products: productsResult,
-      message:
-        result.length > 0
-          ? "Tìm thấy sản phẩm phù hợp."
-          : "Không tìm thấy sản phẩm phù hợp.",
-    };
-  } catch (error) {
-    console.error("searchProducts error:", error);
-    throw error;
+    });
   }
+
+  products = products.slice(0, limit);
+
+  return productHelpers.getProduct(products);
 };
 
-const compareProducts = async (args = {}) => {
-  try {
-    const productNames = Array.isArray(args.productNames)
-      ? args.productNames
-          .filter((name) => typeof name === "string")
-          .map((name) => name.trim())
-          .filter(Boolean)
-      : [];
+const compareProducts = async (args) => {
+  const names = args.productNames;
+  if (!Array.isArray(names) || names.length < 2 || names.length > 3) {
+    return "Vui lòng cung cấp từ 2 đến 3 sản phẩm để so sánh.";
+  }
 
-    if (productNames.length < 2) {
-      return {
-        total: 0,
-        products: [],
-        message: "Cần ít nhất 2 sản phẩm để so sánh.",
-      };
-    }
-
-    const products = [];
-
-    for (const name of productNames.slice(0, 5)) {
-      const nameRegex = new RegExp(convertHelpers.convertRegex(name), "i");
-      const product = await Products.findOne({
-        title: nameRegex,
-        deleted: false,
-        status: "active",
-      }).lean();
-
-      if (!product) {
-        products.push({
-          searchedName: name,
-          error: "Không tìm thấy sản phẩm.",
-        });
-
-        continue;
-      }
-
-      // Lấy toàn bộ phiên bản đang hoạt động.
-      const variants = await ProductVariants.find({
-        productId: product._id,
-        status: "active",
-      })
-        .sort({ price: 1 })
-        .lean();
-
-      products.push(formatProduct(product, variants));
-    }
-
-    return {
-      total: products.filter((product) => !product.error).length,
+  const result = [];
+  for (const name of names) {
+    const products = await searchProducts({
+      keyword: name.trim(),
+      limit: 1,
+    });
+    result.push({
+      searchName: name,
       products,
-    };
-  } catch (error) {
-    console.error("compareProducts error:", error);
-    throw error;
+    });
   }
+  return result;
 };
 
-const executeTool = async (toolName, args) => {
-  switch (toolName) {
-    case "search_products":
-      return searchProducts(args);
+const getHistory = async ({ sessionId, userId }) => {
+  const history = await ChatAI.findOne({
+    sessionId,
+    userId,
+  });
 
-    case "compare_products":
-      return compareProducts(args);
-
-    default:
-      throw new Error(`Function không tồn tại: ${toolName}`);
-  }
+  return history ? history.messages : [];
 };
 
-const normalizeHistory = (history = []) => {
-  return history
-    .filter((item) => ["user", "assistant"].includes(item.role))
-    .slice(-5)
-    .map((item) => ({
-      role: item.role,
-      content: item.content,
-    }));
-};
-
-const chatWithAI = async (message, history = []) => {
+const chat = async ({ message, sessionId, userId }) => {
   try {
+    const history = await getHistory({
+      sessionId,
+      userId,
+    });
+
     const messages = [
-      {
-        role: "system",
-        content: SYSTEM_PROMPT,
-      },
+      { role: "system", content: prompt },
 
-      ...normalizeHistory(history),
-
-      {
-        role: "user",
-        content: message,
-      },
+      ...history.map((item) => ({
+        role: item.role,
+        content: item.content,
+      })),
+      { role: "user", content: message },
     ];
 
-    // Giới hạn số vòng Function Calling.
-    for (let i = 0; i < 5; i++) {
-      const completion = await groq.chat.completions.create({
+    const MAX_ITERATIONS = 5;
+    const MAX_TOOL_CALLS = 5;
+
+    let response = await groqAI.chat.completions.create({
+      model: MODEL,
+      messages,
+      tools,
+      tool_choice: "auto",
+      temperature: 0.5,
+      max_completion_tokens: 2000,
+    });
+
+    for (let i = 0; i <= MAX_ITERATIONS; i++) {
+      const assistantMessage = response.choices?.[0]?.message;
+
+      if (!assistantMessage) {
+        throw new Error("Không nhận được phản hồi từ AI.");
+      }
+
+      const toolCalls = assistantMessage.tool_calls || [];
+
+      if (toolCalls.length === 0) {
+        const answer =
+          assistantMessage.content ||
+          "Xin lỗi, tôi chưa thể trả lời câu hỏi này.";
+
+        let chatHistory = await ChatAI.findOne({
+          sessionId,
+          userId,
+        });
+
+        if (!chatHistory) {
+          chatHistory = new ChatAI({
+            sessionId,
+            userId,
+            messages: [],
+            expireAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          });
+        }
+
+        chatHistory.messages.push(
+          {
+            role: "user",
+            content: message,
+          },
+          {
+            role: "assistant",
+            content: answer,
+          },
+        );
+
+        await chatHistory.save();
+
+        return answer;
+      }
+
+      if (toolCalls.length > MAX_TOOL_CALLS) {
+        throw new Error("Số lượng tool call vượt quá giới hạn.");
+      }
+
+      messages.push(assistantMessage);
+
+      for (const call of toolCalls) {
+        const functionName = call.function.name;
+        let result;
+
+        try {
+          const args = JSON.parse(call.function.arguments || "{}");
+
+          switch (functionName) {
+            case "search_products":
+              result = await searchProducts(args);
+              break;
+
+            case "compare_products":
+              result = await compareProducts(args);
+              break;
+
+            default:
+              break;
+          }
+        } catch (error) {
+          console.log(error);
+        }
+        messages.push({
+          role: "tool",
+          tool_call_id: call.id,
+          content: JSON.stringify(result ?? []),
+        });
+      }
+      response = await groqAI.chat.completions.create({
         model: MODEL,
         messages,
         tools,
         tool_choice: "auto",
-        temperature: 0.3,
+        temperature: 0.5,
+        max_completion_tokens: 2000,
       });
-
-      const assistantMessage = completion.choices[0].message;
-
-      messages.push(assistantMessage);
-
-      if (!assistantMessage.tool_calls?.length) {
-        const conversationHistory = messages
-          .filter((item) => ["user", "assistant"].includes(item.role))
-          .slice(-5)
-          .map((item) => ({
-            role: item.role,
-            content: item.content,
-          }));
-
-        return {
-          reply: assistantMessage.content || "",
-          history: conversationHistory,
-        };
-      }
-
-      for (const toolCall of assistantMessage.tool_calls) {
-        const name = toolCall.function.name;
-
-        let args = {};
-
-        try {
-          args = JSON.parse(toolCall.function.arguments);
-        } catch (error) {
-          messages.push({
-            role: "tool",
-            tool_call_id: toolCall.id,
-            content: JSON.stringify({
-              error: "Tham số Function không hợp lệ.",
-            }),
-          });
-
-          continue;
-        }
-
-        let result;
-
-        try {
-          result = await executeTool(name, args);
-        } catch (error) {
-          console.error("executeTool error:", error);
-
-          result = {
-            error: "Không thể truy vấn dữ liệu sản phẩm.",
-          };
-        }
-
-        messages.push({
-          role: "tool",
-          tool_call_id: toolCall.id,
-          content: JSON.stringify(result),
-        });
-      }
     }
-
-    throw new Error("Chatbot vượt quá số lần gọi Function.");
+    return "Xin lỗi, tôi chưa thể hoàn thành yêu cầu. Bạn vui lòng thử lại nhé!";
   } catch (error) {
-    console.error("chatWithAI error:", error);
-    throw error;
+    console.log(error);
   }
 };
-
 module.exports = {
-  chatWithAI,
+  searchProducts,
+  compareProducts,
+  getHistory,
+  chat,
 };

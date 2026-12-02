@@ -15,17 +15,17 @@
     border-bottom: 1px solid #eee;
 
     i {
-      width: 34px;
-      height: 34px;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
-      border-radius: 8px;
-      background: #eaf3ff;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
       color: #1677ff;
-      font-size: 15px;
+      font-size: 18px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
     }
 
     .description {

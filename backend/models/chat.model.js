@@ -27,6 +27,10 @@ const chatSchema = new mongoose.Schema(
         },
       },
     ],
+    expireAt: {
+      type: Date,
+      expires: 0,
+    },
   },
   { timestamps: true },
 );

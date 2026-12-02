@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { Avatar, Button, Input, Tooltip } from "antd";
+import { Avatar, Button, Input, notification, Tooltip } from "antd";
 import {
   CloseOutlined,
   MessageOutlined,
-  MinusOutlined,
   ReloadOutlined,
-  RobotOutlined,
   SendOutlined,
-  UserOutlined,
 } from "@ant-design/icons";
 
-import { sendMessage } from "../../../services/client/chatbot.services";
+import {
+  sendMessage,
+  getChatHistory,
+} from "../../../services/client/chatbot.services";
 import "./ChatBot.scss";
+import { createSessionId, getSessionId } from "../../../helpers/session";
+import { useSelector } from "react-redux";
 
 const { TextArea } = Input;
 
@@ -22,11 +24,11 @@ const INITIAL_MESSAGE = {
 };
 
 function Chatbot() {
+  const user = useSelector((state) => state.authReducer.client.user);
   const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
-  const [history, setHistory] = useState([]);
+  const [sessionId, setSessionId] = useState(getSessionId);
   const [loading, setLoading] = useState(false);
 
   const inputRef = useRef(null);
@@ -34,19 +36,60 @@ function Chatbot() {
 
   // Tự động cuộn xuống tin nhắn mới nhất
   useEffect(() => {
-    if (isOpen && !isMinimized) {
+    if (isOpen) {
       messagesEndRef.current?.scrollIntoView({
         behavior: "smooth",
       });
-    }
-  }, [messages, loading, isOpen, isMinimized]);
 
-  // Tự động focus vào ô nhập
-  useEffect(() => {
-    if (isOpen && !isMinimized) {
       inputRef.current?.focus();
     }
-  }, [isOpen, isMinimized]);
+  }, [messages, loading, isOpen]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchHistory = async () => {
+      setLoading(true);
+
+      try {
+        const response = await getChatHistory(sessionId);
+
+        if (cancelled) return;
+
+        if (response.code == 200) {
+          const history = response.data;
+
+          const validMessages = history.filter(
+            (item) =>
+              ["user", "assistant"].includes(item.role) &&
+              typeof item.content === "string",
+          );
+
+          setMessages(
+            validMessages.length > 0 ? validMessages : [INITIAL_MESSAGE],
+          );
+        } else {
+          notification.error({
+            title: response.message || "Không thể lấy lịch sử trò chuyện.",
+          });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.log("Get chatbot history error:", error);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
 
   // Gửi tin nhắn
   const handleSendMessage = async (value = input) => {
@@ -64,25 +107,20 @@ function Chatbot() {
     setLoading(true);
 
     try {
-      const response = await sendMessage(content, history);
+      const response = await sendMessage(content, sessionId);
 
-      if (response?.code !== 200) {
-        throw new Error(
-          response?.message || "Không thể nhận phản hồi từ chatbot.",
-        );
+      if (response.code == 200) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content:
+              typeof response.data === "string"
+                ? response.data
+                : "Mình chưa có câu trả lời cho câu hỏi này.",
+          },
+        ]);
       }
-
-      const result = response.data;
-
-      setHistory(Array.isArray(result?.history) ? result.history : []);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: result?.reply || "Mình chưa có câu trả lời cho câu hỏi này.",
-        },
-      ]);
     } catch (error) {
       console.error("Chatbot error:", error);
 
@@ -114,9 +152,17 @@ function Chatbot() {
   const handleNewConversation = () => {
     if (loading) return;
 
+    const newId = createSessionId();
+
+    sessionStorage.setItem("laptopvn_chat", newId);
+
+    setSessionId(newId);
     setMessages([INITIAL_MESSAGE]);
-    setHistory([]);
     setInput("");
+  };
+
+  const handleClose = () => {
+    setIsOpen(false);
   };
 
   return (
@@ -131,7 +177,6 @@ function Chatbot() {
             icon={<MessageOutlined />}
             onClick={() => {
               setIsOpen(true);
-              setIsMinimized(false);
             }}
             aria-label="Mở trợ lý LaptopVN"
           />
@@ -140,13 +185,13 @@ function Chatbot() {
 
       {/* KHUNG CHAT */}
       {isOpen && (
-        <section className="chatbot__panel" aria-label="Trợ lý LaptopVN">
+        <section className={`chatbot__panel `} aria-label="Trợ lý LaptopVN">
           {/* HEADER */}
           <header className="chatbot__header">
             <div className="chatbot__brand">
               <Avatar
                 className="chatbot__brand-avatar"
-                icon={<RobotOutlined />}
+                icon={<i className="fa-solid fa-robot" />}
               />
 
               <div>
@@ -170,34 +215,27 @@ function Chatbot() {
                 />
               </Tooltip>
 
-              <Tooltip title={isMinimized ? "Mở rộng" : "Thu nhỏ"}>
-                <Button
-                  type="text"
-                  icon={<MinusOutlined />}
-                  onClick={() => setIsMinimized((prev) => !prev)}
-                  aria-label={
-                    isMinimized ? "Mở rộng chatbot" : "Thu nhỏ chatbot"
-                  }
-                />
-              </Tooltip>
-
               <Tooltip title="Đóng">
                 <Button
                   type="text"
                   icon={<CloseOutlined />}
-                  onClick={() => setIsOpen(false)}
+                  onClick={handleClose}
                   aria-label="Đóng chatbot"
                 />
               </Tooltip>
             </div>
           </header>
 
-          {!isMinimized && (
-            <>
-              {/* KHU VỰC HIỂN THỊ TIN NHẮN */}
-              <div className="chatbot__messages">
-                {/* DANH SÁCH TIN NHẮN */}
-                {messages.map((item, index) => (
+          <>
+            {/* KHU VỰC HIỂN THỊ TIN NHẮN */}
+            <div className="chatbot__messages">
+              {/* DANH SÁCH TIN NHẮN */}
+              {loading && messages.length === 1 ? (
+                <div className="chatbot__history-loading">
+                  Đang tải lịch sử trò chuyện...
+                </div>
+              ) : (
+                messages.map((item, index) => (
                   <div
                     key={`${item.role}-${index}`}
                     className={`chatbot__message chatbot__message--${item.role}`}
@@ -206,7 +244,7 @@ function Chatbot() {
                       <Avatar
                         size={30}
                         className="chatbot__message-avatar"
-                        icon={<RobotOutlined />}
+                        icon={<i className="fa-solid fa-robot"></i>}
                       />
                     )}
 
@@ -218,10 +256,6 @@ function Chatbot() {
                         .filter(Boolean)
                         .join(" ")}
                     >
-                      <div className="chatbot__sender">
-                        {item.role === "assistant" ? "LaptopVN AI" : "Bạn"}
-                      </div>
-
                       <div className="chatbot__content">{item.content}</div>
                     </div>
 
@@ -229,62 +263,63 @@ function Chatbot() {
                       <Avatar
                         size={30}
                         className="chatbot__user-avatar"
-                        icon={<UserOutlined />}
+                        src={user?.avatar}
+                        icon={<i className="fa-solid fa-user"></i>}
                       />
                     )}
                   </div>
-                ))}
+                ))
+              )}
 
-                {/* HIỆU ỨNG ĐANG PHẢN HỒI */}
-                {loading && (
-                  <div className="chatbot__message chatbot__message--assistant">
-                    <Avatar
-                      size={30}
-                      className="chatbot__message-avatar"
-                      icon={<RobotOutlined />}
-                    />
+              {/* HIỆU ỨNG ĐANG PHẢN HỒI */}
+              {loading && messages.length > 1 && (
+                <div className="chatbot__message chatbot__message--assistant">
+                  <Avatar
+                    size={30}
+                    className="chatbot__message-avatar"
+                    icon={<i className="fa-solid fa-robot"></i>}
+                  />
 
-                    <div className="chatbot__typing">
-                      <span />
-                      <span />
-                      <span />
-                      <small>Đang suy nghĩ...</small>
-                    </div>
+                  <div className="chatbot__typing">
+                    <span />
+                    <span />
+                    <span />
+                    <small>Đang suy nghĩ...</small>
                   </div>
-                )}
-
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* FOOTER - Ô NHẬP TIN NHẮN */}
-              <footer className="chatbot__footer">
-                <div className="chatbot__composer">
-                  <TextArea
-                    ref={inputRef}
-                    value={input}
-                    onChange={(event) => setInput(event.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Nhập câu hỏi của bạn..."
-                    autoSize={{
-                      minRows: 1,
-                      maxRows: 4,
-                    }}
-                    maxLength={2000}
-                    disabled={loading}
-                  />
-
-                  <Button
-                    type="primary"
-                    className="chatbot__send"
-                    icon={<SendOutlined />}
-                    onClick={() => handleSendMessage()}
-                    disabled={!input.trim() || loading}
-                    aria-label="Gửi tin nhắn"
-                  />
                 </div>
-              </footer>
-            </>
-          )}
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* FOOTER - Ô NHẬP TIN NHẮN */}
+            <footer className="chatbot__footer">
+              <div className="chatbot__composer">
+                <TextArea
+                  ref={inputRef}
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Nhập câu hỏi của bạn..."
+                  autoSize={{
+                    minRows: 1,
+                    maxRows: 4,
+                  }}
+                  maxLength={2000}
+                  disabled={loading}
+                />
+
+                <Button
+                  type="primary"
+                  className="chatbot__send"
+                  icon={<SendOutlined />}
+                  onClick={() => handleSendMessage()}
+                  disabled={!input.trim() || loading}
+                  aria-label="Gửi tin nhắn"
+                />
+              </div>
+            </footer>
+          </>
         </section>
       )}
     </div>

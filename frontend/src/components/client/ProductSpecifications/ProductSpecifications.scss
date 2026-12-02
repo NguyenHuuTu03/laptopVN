@@ -43,27 +43,10 @@
     }
 
     .description {
-      min-width: 0;
-
       span {
-        position: relative;
-        display: block;
-        padding-left: 12px;
-        color: #1e293b;
-        font-size: 17px;
-        font-weight: 700;
-        line-height: 1.5;
-
-        &::before {
-          position: absolute;
-          top: 3px;
-          bottom: 3px;
-          left: 0;
-          width: 4px;
-          content: "";
-          background: #1677ff;
-          border-radius: 4px;
-        }
+        font-size: 18px;
+        font-weight: 600;
+        color: #222;
       }
     }
   }

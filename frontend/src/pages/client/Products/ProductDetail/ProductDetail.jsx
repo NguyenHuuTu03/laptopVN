@@ -343,8 +343,10 @@ function ProductDetail() {
               </div>
 
               <div className="product-detail__content">
-                {data?.description && <ProductDescription data={data} />}
-                {data?.specifications?.length > 0 && (
+                {data?.product?.description && (
+                  <ProductDescription data={data} />
+                )}
+                {data?.product?.specifications?.length > 0 && (
                   <ProductSpecifications data={data} />
                 )}
               </div>
