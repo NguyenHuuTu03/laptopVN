@@ -1,23 +1,24 @@
-import { Col, Row } from "antd";
+import { Col, Row, Select } from "antd";
 import { useEffect, useState } from "react";
 import { getDashboard } from "../../../services/admin/dashboard.services";
-import { Line, Pie } from "@ant-design/plots";
-import FeatureProduct from "../../../components/admin/FeatureProduct/FeatureProduct";
+import { Pie, Area } from "@ant-design/plots";
 import RecentOrder from "../../../components/admin/RecentOrder/RecentOrder";
 
 import "./Dashboard.scss";
+import TopProducts from "../../../components/admin/TopProducts/TopProducts";
 function Dashboard() {
   const [data, setData] = useState(null);
+  const [period, setPeriod] = useState("year");
 
   useEffect(() => {
     const fetchData = async () => {
-      const result = await getDashboard();
+      const result = await getDashboard(period);
       if (result.code === 200) {
         setData(result.data);
       }
     };
     fetchData();
-  }, []);
+  }, [period]);
   const orderData = [
     {
       status: "Chờ xác nhận",
@@ -39,27 +40,35 @@ function Dashboard() {
       status: "Đã hủy",
       count: data?.orders?.cancelled || 0,
     },
+    {
+      status: "Thất bại",
+      count: data?.orders?.failed || 0,
+    },
   ];
 
-  const revenueData =
-    data?.revenueByMonth.map((item) => {
-      return {
-        month: `T${item.month}`,
-        revenue: item.revenue,
-      };
-    }) || [];
+  const revenueData = data?.revenueByTime.map((item) => ({
+    label: item.label,
+    revenue: item.revenue,
+  }));
 
   const revenueConfig = {
+    height: 300,
+    autoFit: true,
     data: revenueData,
-    xField: "month",
+    xField: "label",
     yField: "revenue",
 
-    point: {
-      shapeField: "circle",
+    shapeField: "smooth",
+
+    style: {
+      fill: "l(270) 0:#ffffff 1:#1677ff",
+      fillOpacity: 0.4,
     },
-    axis: {
-      y: {
-        labelFormatter: (v) => v.toLocaleString("vi-VN"),
+
+    line: {
+      style: {
+        stroke: "#1677ff",
+        lineWidth: 2.5,
       },
     },
 
@@ -68,12 +77,36 @@ function Dashboard() {
         {
           field: "revenue",
           name: "Doanh thu",
-          valueFormatter: (v) => `${v.toLocaleString("vi-VN")}đ`,
+          valueFormatter: (v) => `${Number(v).toLocaleString("vi-VN")}₫`,
         },
       ],
     },
+
+    axis: {
+      x: {
+        title: false,
+      },
+      y: {
+        title: false,
+        labelFormatter: (v) =>
+          `${Number(v / 1000000).toLocaleString("vi-VN")}tr`,
+        grid: {
+          line: {
+            style: {
+              stroke: "#edf0f5",
+              lineDash: [4, 4],
+            },
+          },
+        },
+      },
+    },
+
+    legend: false,
   };
+
   const orderConfig = {
+    height: 300,
+    autoFit: true,
     data: orderData,
     angleField: "count",
     colorField: "status",
@@ -85,6 +118,7 @@ function Dashboard() {
           "#722ed1", // Đang giao
           "#52c41a", // Đã giao
           "#ff4d4f", // Đã hủy
+          "#fa541c", // Giao hàng thất bại
         ],
       },
     },
@@ -93,12 +127,40 @@ function Dashboard() {
     tooltip: { items: [{ field: "count", name: "Số lượng" }] },
   };
 
+  const getRevenueTitle = () => {
+    switch (period) {
+      case "day":
+        return "Doanh thu theo giờ";
+      case "week":
+        return "Doanh thu theo ngày trong tuần";
+      case "month":
+        return "Doanh thu theo ngày trong tháng";
+      case "year":
+        return "Doanh thu theo tháng trong năm";
+      default:
+        return "Doanh thu";
+    }
+  };
+
   return (
     <>
       <div className="dashboard">
-        {/* <div className="dashboard-header">
-          <h1>Tổng quan</h1>
-        </div> */}
+        <div className="dashboard-header">
+          <h1>Thống kê tổng quan</h1>
+          <div className="dashboard-filter">
+            <Select
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { label: "Hôm nay", value: "day" },
+                { label: "Tuần này", value: "week" },
+                { label: "Tháng này", value: "month" },
+                { label: "Năm nay", value: "year" },
+              ]}
+              style={{ width: 150 }}
+            />
+          </div>
+        </div>
         <div className="dashboard-main">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} xl={6}>
@@ -108,37 +170,9 @@ function Dashboard() {
                 </div>
                 <div className="dashboard-cart__right">
                   <div className="dashboard-cart__content">
-                    <span>Doanh thu hôm nay</span>
-                    <strong>{data?.revenue.today.toLocaleString()}đ</strong>
-                  </div>
-                </div>
-              </div>
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <div className="dashboard-cart">
-                <div className="dashboard-cart__left">
-                  <i className="fa-solid fa-calendar"></i>
-                </div>
-                <div className="dashboard-cart__right">
-                  <div className="dashboard-cart__content">
-                    <span>Doanh thu tháng này</span>
+                    <span>Doanh thu</span>
                     <strong>
-                      {data?.revenue.currentMonth.toLocaleString()}đ
-                    </strong>
-                  </div>
-                </div>
-              </div>
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <div className="dashboard-cart">
-                <div className="dashboard-cart__left">
-                  <i className="fa-solid fa-dollar-sign"></i>
-                </div>
-                <div className="dashboard-cart__right">
-                  <div className="dashboard-cart__content">
-                    <span>Tổng doanh thu</span>
-                    <strong>
-                      {data?.overview.totalRevenue.toLocaleString()}đ
+                      {data?.overview?.totalRevenue.toLocaleString()}đ
                     </strong>
                   </div>
                 </div>
@@ -151,8 +185,21 @@ function Dashboard() {
                 </div>
                 <div className="dashboard-cart__right">
                   <div className="dashboard-cart__content">
-                    <span>Tổng khách hàng</span>
-                    <strong>{data?.overview.totalUser}</strong>
+                    <span>Tổng Khách hàng</span>
+                    <strong>{data?.overview?.totalUser || 0}</strong>
+                  </div>
+                </div>
+              </div>
+            </Col>
+            <Col xs={24} sm={12} xl={6}>
+              <div className="dashboard-cart">
+                <div className="dashboard-cart__left">
+                  <i className="fa-solid fa-user-plus"></i>
+                </div>
+                <div className="dashboard-cart__right">
+                  <div className="dashboard-cart__content">
+                    <span>Khách hàng mới</span>
+                    <strong>{data?.statistics?.newUsers || 0}</strong>
                   </div>
                 </div>
               </div>
@@ -164,8 +211,8 @@ function Dashboard() {
                 </div>
                 <div className="dashboard-cart__right">
                   <div className="dashboard-cart__content">
-                    <span>Tổng đơn hàng</span>
-                    <strong>{data?.overview.totalOrder}</strong>
+                    <span>Số đơn hàng</span>
+                    <strong>{data?.overview?.totalOrder || 0}</strong>
                   </div>
                 </div>
               </div>
@@ -178,7 +225,7 @@ function Dashboard() {
                 <div className="dashboard-cart__right">
                   <div className="dashboard-cart__content">
                     <span>Sản phẩm đã bán</span>
-                    <strong>{data?.overview.totalProduct}</strong>
+                    <strong>{data?.overview?.totalProduct || 0}</strong>
                   </div>
                 </div>
               </div>
@@ -187,8 +234,8 @@ function Dashboard() {
           <Row gutter={[16, 16]}>
             <Col xs={24} xl={16}>
               <div className="dashboard-card">
-                <h3>Doanh thu theo tháng</h3>
-                <Line {...revenueConfig} />
+                <h3>{getRevenueTitle()}</h3>
+                <Area {...revenueConfig} />
               </div>
             </Col>
             <Col xs={24} xl={8}>
@@ -200,16 +247,17 @@ function Dashboard() {
           </Row>
 
           <Row gutter={[16, 16]}>
-            <Col xs={24} xl={10}>
-              <div className="dashboard-cart">
-                <h3>Sản phẩm nổi bật</h3>
-                <FeatureProduct data={data?.featuredProducts} />
-              </div>
-            </Col>
-            <Col xs={24} xl={14}>
+            <Col xs={24} xl={16}>
               <div className="dashboard-cart">
                 <h3>Đơn hàng gần đây</h3>
                 <RecentOrder data={data?.recentOrders} />
+              </div>
+            </Col>
+
+            <Col xs={24} xl={8}>
+              <div className="dashboard-cart">
+                <h3>Sản phẩm bán chạy</h3>
+                <TopProducts data={data?.topProducts} />
               </div>
             </Col>
           </Row>

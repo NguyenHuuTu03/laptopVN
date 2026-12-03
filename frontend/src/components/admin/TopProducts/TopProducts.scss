@@ -1,0 +1,181 @@
+.top-products {
+  display: flex;
+  // flex-direction: column;
+  width: 100%;
+  gap: 12px;
+
+  .top-product__card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 5px;
+    margin: 5px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+
+    &:hover {
+      border-color: #b7d7ff;
+      background: #f8fbff;
+      box-shadow: 0 3px 12px rgba(22, 119, 255, 0.07);
+      transform: translateY(-2px);
+    }
+
+    .product-card__image {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      background: #f7f8fa;
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.25s ease;
+      }
+    }
+
+    &:hover .product-card__image img {
+      transform: scale(1.08);
+    }
+
+    .product-card__content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+
+      span:first-child {
+        color: #303846;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      span:last-child {
+        color: #8b8a8a;
+        font-size: 12px;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+/* Laptop nhỏ */
+@media (max-width: 1200px) {
+  .top-products {
+    gap: 10px;
+
+    .top-product__card {
+      gap: 12px;
+      padding: 10px;
+
+      .product-card__image {
+        width: 68px;
+        height: 68px;
+      }
+    }
+  }
+}
+
+/* Tablet ngang */
+@media (max-width: 992px) {
+  .top-products {
+    .top-product__card {
+      .product-card__image {
+        width: 64px;
+        height: 64px;
+      }
+
+      .product-card__content {
+        gap: 7px;
+
+        span:first-child {
+          font-size: 12px;
+        }
+
+        span:last-child {
+          font-size: 13px;
+        }
+      }
+    }
+  }
+}
+
+/* Tablet dọc */
+@media (max-width: 768px) {
+  .top-products {
+    gap: 8px;
+
+    .top-product__card {
+      gap: 10px;
+      padding: 9px;
+
+      .product-card__image {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .top-products {
+    .top-product__card {
+      gap: 9px;
+      padding: 8px;
+      border-radius: 8px;
+
+      .product-card__image {
+        width: 55px;
+        height: 55px;
+        padding: 4px;
+      }
+
+      .product-card__content {
+        gap: 6px;
+
+        span:first-child {
+          font-size: 12px;
+          line-height: 1.4;
+        }
+
+        span:last-child {
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}
+
+/* Mobile nhỏ */
+@media (max-width: 480px) {
+  .top-products {
+    .top-product__card {
+      gap: 8px;
+      padding: 8px;
+
+      .product-card__image {
+        width: 50px;
+        height: 50px;
+      }
+    }
+  }
+}
