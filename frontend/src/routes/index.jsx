@@ -42,6 +42,7 @@ import AdminProfile from "../pages/admin/Account/Profile/Profile";
 import OrderShip from "../pages/admin/Shipper/OrderShip/OrderShip";
 import PermissionRoute from "./PermissionRoute";
 import AdminRedirect from "./AdminRedirect";
+import ShipperDashboard from "../pages/admin/Dashboard/ShipperDashboard/ShipperDashboard";
 
 const protect = (permission, route) => ({
   element: <PermissionRoute permission={permission} />,
@@ -115,6 +116,10 @@ export const routes = [
           protect("dashboard-view", {
             path: "dashboard",
             element: <Dashboard />,
+          }),
+          protect("dashboard-view", {
+            path: "shipper/dashboard",
+            element: <ShipperDashboard />,
           }),
           {
             path: "products",

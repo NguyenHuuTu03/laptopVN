@@ -5,6 +5,7 @@ const ProductVariants = require("../../../../models/product_variants.model");
 const Coupons = require("../../../../models/coupon.model");
 const Users = require("../../../../models/user.model");
 const Roles = require("../../../../models/role.model");
+const statisticHelpers = require("../../../../helpers/statistics");
 
 //[GET] /api/shipper/orders
 module.exports.orders = async (req, res) => {
@@ -73,6 +74,7 @@ module.exports.assignment = async (req, res) => {
       { _id: orderId },
       {
         shipperId: shipperId,
+        assignedAt: new Date(),
       },
     );
 
@@ -296,6 +298,222 @@ module.exports.shipper = async (req, res) => {
       message: "Thành công!",
       data: {
         shippers,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({
+      code: 500,
+      message: "Thất bại!",
+    });
+  }
+};
+
+// [GET] /api/shipper/dashboard
+module.exports.dashboard = async (req, res) => {
+  try {
+    const period = req.query.period;
+
+    if (!["day", "week", "month", "year"].includes(period)) {
+      return res.json({
+        code: 400,
+        message: "Khoảng thời gian không hợp lệ!",
+      });
+    }
+
+    const shipperId = req.userId;
+    const { start, end } = statisticHelpers.getDateRange(period);
+
+    const orders = await Orders.find({
+      shipperId: shipperId,
+      assignedAt: {
+        $gte: start,
+        $lt: end,
+      },
+    }).lean();
+
+    const totalAssigned = orders.length;
+
+    const waiting = orders.filter((order) =>
+      ["PENDING", "CONFIRMED"].includes(order.orderStatus),
+    ).length;
+
+    const shipping = orders.filter(
+      (order) => order.orderStatus === "SHIPPING",
+    ).length;
+
+    const delivered = orders.filter(
+      (order) => order.orderStatus === "DELIVERED",
+    ).length;
+
+    const failed = orders.filter(
+      (order) => order.orderStatus === "FAILED",
+    ).length;
+
+    const completed = delivered + failed;
+    const successRate = completed
+      ? Number(((delivered / completed) * 100).toFixed(1))
+      : 0;
+
+    const codRevenue = orders
+      .filter(
+        (order) =>
+          order.orderStatus === "DELIVERED" && order.paymentMethod === "COD",
+      )
+      .reduce((total, order) => total + (order.totalPrice || 0), 0);
+    // Thống kê thanh toán của các đơn đã giao trong khoảng thời gian đang chọn
+    const deliveredOrders = orders.filter(
+      (order) => order.orderStatus === "DELIVERED",
+    );
+
+    const codOrders = deliveredOrders.filter(
+      (order) => order.paymentMethod === "COD",
+    );
+
+    const onlineOrders = deliveredOrders.filter(
+      (order) => order.paymentMethod !== "COD",
+    );
+
+    const paymentStatistics = {
+      cod: {
+        count: codOrders.length,
+        amount: codOrders.reduce(
+          (total, order) => total + (order.totalPrice || 0),
+          0,
+        ),
+      },
+
+      online: {
+        count: onlineOrders.length,
+        amount: onlineOrders.reduce(
+          (total, order) => total + (order.totalPrice || 0),
+          0,
+        ),
+      },
+    };
+
+    // Tiến độ giao hàng hôm nay
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(todayStart);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const todayOrders = await Orders.find({
+      shipperId,
+      assignedAt: {
+        $gte: todayStart,
+        $lt: tomorrow,
+      },
+    }).lean();
+
+    const todayCompleted = todayOrders.filter((order) =>
+      ["DELIVERED", "FAILED"].includes(order.orderStatus),
+    ).length;
+
+    const todayProgress = {
+      total: todayOrders.length,
+      completed: todayCompleted,
+      remaining: todayOrders.length - todayCompleted,
+    };
+
+    let labels = [];
+
+    if (period === "day") {
+      labels = Array.from({ length: 24 }, (_, index) => index);
+    } else if (period === "week") {
+      labels = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(start);
+        date.setDate(date.getDate() + index);
+        return date;
+      });
+    } else if (period === "month") {
+      const daysInMonth = new Date(
+        start.getFullYear(),
+        start.getMonth() + 1,
+        0,
+      ).getDate();
+
+      labels = Array.from({ length: daysInMonth }, (_, index) => index + 1);
+    } else {
+      labels = Array.from({ length: 12 }, (_, index) => index + 1);
+    }
+
+    const deliveryStatistics = labels.map((label) => {
+      let success = 0;
+      let failure = 0;
+      let waitingCount = 0;
+      let shippingCount = 0;
+
+      for (const order of orders) {
+        const date = new Date(order.assignedAt);
+        let matched = false;
+
+        if (period === "day") {
+          matched = date.getHours() === label;
+        } else if (period === "week") {
+          matched = date.toDateString() === label.toDateString();
+        } else if (period === "month") {
+          matched = date.getDate() === label;
+        } else if (period === "year") {
+          matched = date.getMonth() + 1 === label;
+        }
+
+        if (!matched) continue;
+
+        if (order.orderStatus === "DELIVERED") success++;
+        if (order.orderStatus === "FAILED") failure++;
+        if (order.orderStatus === "CONFIRMED") waitingCount++;
+        if (order.orderStatus === "SHIPPING") shippingCount++;
+      }
+
+      return {
+        label:
+          period === "day"
+            ? `${String(label).padStart(2, "0")}:00`
+            : period === "week"
+              ? label.toLocaleDateString("vi-VN")
+              : period === "month"
+                ? `${label}/${start.getMonth() + 1}`
+                : `Tháng ${label}`,
+        success,
+        failure,
+        waiting: waitingCount,
+        shipping: shippingCount,
+      };
+    });
+
+    // Dữ liệu biểu đồ trạng thái
+    const orderStatus = [
+      { status: "Chờ giao", count: waiting },
+      { status: "Đang giao", count: shipping },
+      { status: "Đã giao", count: delivered },
+      { status: "Thất bại", count: failed },
+    ];
+
+    // Đơn được phân công gần đây
+    const recentOrders = [...orders]
+      .sort((a, b) => new Date(b.assignedAt) - new Date(a.assignedAt))
+      .slice(0, 7);
+
+    res.json({
+      code: 200,
+      message: "Thành công!",
+      data: {
+        overview: {
+          totalAssigned,
+          waiting,
+          shipping,
+          delivered,
+          failed,
+          successRate,
+          codRevenue,
+        },
+        deliveryStatistics,
+        orderStatus,
+        recentOrders,
+        paymentStatistics,
+        todayProgress,
       },
     });
   } catch (error) {

@@ -9,6 +9,15 @@ function AdminRedirect() {
   }
 
   const permissions = user?.role?.permissions || [];
+  const roleSlug = user?.role?.slug;
+
+  if (permissions.includes("dashboard-view")) {
+    if (roleSlug === "shipper") {
+      return <Navigate to="/admin/shipper/dashboard" replace />;
+    }
+
+    return <Navigate to="/admin/dashboard" replace />;
+  }
 
   const accessibleRoutes = [
     { permission: "dashboard-view", path: "/admin/dashboard" },

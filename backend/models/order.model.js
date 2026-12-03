@@ -14,6 +14,7 @@ const orderSchema = new mongoose.Schema(
     orderStatus: String,
     note: String,
     shipperId: String,
+    assignedAt: Date,
   },
   {
     timestamps: true,

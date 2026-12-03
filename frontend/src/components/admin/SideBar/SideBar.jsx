@@ -8,10 +8,14 @@ function SideBar() {
   const { user } = useSelector((state) => state.authReducer.admin);
 
   const permissions = user?.role?.permissions || [];
+  const roleSlug = user?.role?.slug;
 
   const menuItem = [
     {
-      key: "/admin/dashboard",
+      key:
+        roleSlug === "shipper"
+          ? "/admin/shipper/dashboard"
+          : "/admin/dashboard",
       icon: <i className="fa-solid fa-gauge"></i>,
       label: "Tổng quan",
       permission: "dashboard-view",

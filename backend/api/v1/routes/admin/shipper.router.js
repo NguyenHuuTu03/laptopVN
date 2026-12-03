@@ -2,7 +2,11 @@ const express = require("express");
 const router = express.Router();
 const controllers = require("../../controllers/admin/shipper.controllers");
 const authMiddleware = require("../../../../middlewares/auth.middleware");
-
+router.get(
+  "/dashboard",
+  authMiddleware.requireAdminAuth,
+  controllers.dashboard,
+);
 router.get("/orders", controllers.orders);
 
 router.get("/:orderId", authMiddleware.requireAdminAuth, controllers.detail);

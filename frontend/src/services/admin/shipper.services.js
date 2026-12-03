@@ -31,3 +31,8 @@ export const assignment = async (orderId, shipperId) => {
 
   return result;
 };
+
+export const getDashboard = async (period) => {
+  const result = await get(`/shipper/dashboard?period=${period}`);
+  return result;
+};
