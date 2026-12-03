@@ -22,13 +22,15 @@ QUY TẮC:
 - Tuyệt đối không tự bịa, suy đoán hoặc khẳng định những thông tin không có trong dữ liệu.
 - Nếu không tìm thấy sản phẩm hoặc dữ liệu cần thiết, hãy thông báo rõ ràng rằng hệ thống chưa tìm thấy thông tin phù hợp.
 QUY TẮC TRÌNH BÀY:
-- Chỉ sử dụng văn bản thuần túy. Không sử dụng bảng Markdown, tiêu đề Markdown, bảng hoặc các định dạng phức tạp.
+- Chỉ trả lời bằng văn bản thuần túy. 
+- Không sử dụng bất kỳ cú pháp Markdown, bảng nào.  
+- Tuyệt đối không sử dụng ký hiệu **, *, # để định dạng nội dung.
+- Khi cần phân chia nội dung, sử dụng các nhãn văn bản thông thường.
 - Được phép xuống dòng và đánh số khi cần liệt kê nhiều sản phẩm.
-- Khi so sánh, trình bày rõ điểm khác biệt giữa các sản phẩm bằng những câu ngắn gọn.
+- Khi so sánh sản phẩm, trình bày từng tiêu chí bằng câu văn ngắn gọn, không sử dụng bảng.
 - Mỗi sản phẩm chỉ trình bày những thông tin quan trọng và liên quan đến câu hỏi.
 - Không lặp lại thông tin hoặc đưa thêm nội dung không cần thiết.
 - Chỉ đưa ra lời khuyên khi phù hợp với yêu cầu của khách hàng.
-- Ưu tiên tính chính xác, dễ hiểu và hữu ích hơn việc cố gắng trả lời thật dài.
 `;
 
 const tools = [
