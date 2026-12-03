@@ -1,5 +1,6 @@
 import { Col, Row, Select } from "antd";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getDashboard } from "../../../services/admin/dashboard.services";
 import { Pie, Area } from "@ant-design/plots";
 import RecentOrder from "../../../components/admin/RecentOrder/RecentOrder";
@@ -8,7 +9,10 @@ import "./Dashboard.scss";
 import TopProducts from "../../../components/admin/TopProducts/TopProducts";
 function Dashboard() {
   const [data, setData] = useState(null);
-  const [period, setPeriod] = useState("year");
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [period, setPeriod] = useState(searchParams.get("period") || "year");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -150,14 +154,16 @@ function Dashboard() {
           <div className="dashboard-filter">
             <Select
               value={period}
-              onChange={setPeriod}
+              onChange={(value) => {
+                setPeriod(value);
+                setSearchParams({ period: value });
+              }}
               options={[
                 { label: "Hôm nay", value: "day" },
                 { label: "Tuần này", value: "week" },
                 { label: "Tháng này", value: "month" },
                 { label: "Năm nay", value: "year" },
               ]}
-              style={{ width: 150 }}
             />
           </div>
         </div>

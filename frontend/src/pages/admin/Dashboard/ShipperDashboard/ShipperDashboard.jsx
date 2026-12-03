@@ -1,5 +1,6 @@
 import { Col, Row, Select } from "antd";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Area, Pie } from "@ant-design/plots";
 import { getDashboard } from "../../../../services/admin/shipper.services";
 
@@ -8,7 +9,10 @@ import RecentOrder from "../../../../components/admin/RecentOrder/RecentOrder";
 
 function ShipperDashboard() {
   const [data, setData] = useState(null);
-  const [period, setPeriod] = useState("year");
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [period, setPeriod] = useState(searchParams.get("period") || "year");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -139,14 +143,16 @@ function ShipperDashboard() {
 
         <Select
           value={period}
-          onChange={setPeriod}
+          onChange={(value) => {
+            setPeriod(value);
+            setSearchParams({ period: value });
+          }}
           options={[
             { label: "Hôm nay", value: "day" },
             { label: "Tuần này", value: "week" },
             { label: "Tháng này", value: "month" },
             { label: "Năm nay", value: "year" },
           ]}
-          style={{ width: 170 }}
         />
       </div>
 

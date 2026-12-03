@@ -8,19 +8,30 @@ function AdminRedirect() {
     return null;
   }
 
+  if (!user) {
+    return <Navigate to="/admin/auth/login" replace />;
+  }
+
   const permissions = user?.role?.permissions || [];
   const roleSlug = user?.role?.slug;
 
-  if (permissions.includes("dashboard-view")) {
-    if (roleSlug === "shipper") {
+  // Shipper có quyền dashboard
+  if (roleSlug === "shipper") {
+    if (permissions.includes("dashboard-view")) {
       return <Navigate to="/admin/shipper/dashboard" replace />;
     }
 
+    if (permissions.includes("shipper-view")) {
+      return <Navigate to="/admin/shipper" replace />;
+    }
+  }
+
+  // Admin có quyền dashboard
+  if (permissions.includes("dashboard-view")) {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
   const accessibleRoutes = [
-    { permission: "dashboard-view", path: "/admin/dashboard" },
     { permission: "product-view", path: "/admin/products" },
     { permission: "order-view", path: "/admin/orders" },
     { permission: "category-view", path: "/admin/categories" },

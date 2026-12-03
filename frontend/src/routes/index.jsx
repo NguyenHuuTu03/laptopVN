@@ -43,7 +43,7 @@ import OrderShip from "../pages/admin/Shipper/OrderShip/OrderShip";
 import PermissionRoute from "./PermissionRoute";
 import AdminRedirect from "./AdminRedirect";
 import ShipperDashboard from "../pages/admin/Dashboard/ShipperDashboard/ShipperDashboard";
-
+import DeliveryDashboard from "../pages/admin/Dashboard/DeliveryDashboard/DeliveryDashboard";
 const protect = (permission, route) => ({
   element: <PermissionRoute permission={permission} />,
   children: [route],
@@ -116,6 +116,10 @@ export const routes = [
           protect("dashboard-view", {
             path: "dashboard",
             element: <Dashboard />,
+          }),
+          protect("dashboard-view", {
+            path: "delivery-dashboard",
+            element: <DeliveryDashboard />,
           }),
           protect("dashboard-view", {
             path: "shipper/dashboard",

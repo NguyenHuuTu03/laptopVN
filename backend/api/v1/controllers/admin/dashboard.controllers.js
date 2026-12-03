@@ -6,7 +6,7 @@ const ProductVariants = require("../../../../models/product_variants.model");
 const Roles = require("../../../../models/role.model");
 const statisticHelpers = require("../../../../helpers/statistics");
 
-//[GET] /api/admin
+//[GET] /api/admin/dashboard
 module.exports.dashboard = async (req, res) => {
   try {
     const period = req.query.period;
@@ -237,6 +237,304 @@ module.exports.dashboard = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
+    res.json({
+      code: 500,
+      message: "Thất bại!",
+    });
+  }
+};
+
+// [GET] /api/admin/dashboard/delivery
+module.exports.deliveryDashboard = async (req, res) => {
+  try {
+    const period = req.query.period;
+
+    if (!["day", "week", "month", "year"].includes(period)) {
+      return res.json({
+        code: 400,
+        message: "Khoảng thời gian không hợp lệ!",
+      });
+    }
+    const { start, end } = statisticHelpers.getDateRange(period);
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.max(1, Number(req.query.limit) || 5);
+    const skip = (page - 1) * limit;
+
+    const assignedOrders = await Orders.find({
+      assignedAt: {
+        $gte: start,
+        $lt: end,
+      },
+      shipperId: {
+        $exists: true,
+        $nin: [null, ""],
+      },
+    })
+      .sort({ assignedAt: -1 })
+      .lean();
+
+    const recentOrders = assignedOrders.slice(0, 7);
+
+    const unassignedQuery = {
+      orderStatus: "CONFIRMED",
+      $or: [
+        { shipperId: { $exists: false } },
+        { shipperId: null },
+        { shipperId: "" },
+      ],
+    };
+
+    const unassignedCount = await Orders.countDocuments(unassignedQuery);
+
+    const unassignedOrders = await Orders.find(unassignedQuery)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const totalAssigned = assignedOrders.length;
+
+    const waiting = assignedOrders.filter(
+      (order) => order.orderStatus === "CONFIRMED",
+    ).length;
+
+    const shipping = assignedOrders.filter(
+      (order) => order.orderStatus === "SHIPPING",
+    ).length;
+
+    const deliveredOrders = assignedOrders.filter(
+      (order) => order.orderStatus === "DELIVERED",
+    );
+
+    const failedOrders = assignedOrders.filter(
+      (order) => order.orderStatus === "FAILED",
+    );
+
+    const delivered = deliveredOrders.length;
+    const failed = failedOrders.length;
+
+    const successRate =
+      delivered + failed > 0
+        ? Number(((delivered / (delivered + failed)) * 100).toFixed(1))
+        : 0;
+
+    const codOrders = deliveredOrders.filter(
+      (order) => order.paymentMethod === "COD",
+    );
+
+    const onlineOrders = deliveredOrders.filter(
+      (order) => order.paymentMethod !== "COD",
+    );
+
+    const codRevenue = codOrders.reduce(
+      (total, order) => total + (order.totalPrice || 0),
+      0,
+    );
+
+    const onlineRevenue = onlineOrders.reduce(
+      (total, order) => total + (order.totalPrice || 0),
+      0,
+    );
+
+    let labels = [];
+
+    if (period === "day") {
+      labels = Array.from({ length: 24 }, (_, index) => index);
+    } else if (period === "week") {
+      labels = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(start);
+        date.setDate(date.getDate() + index);
+        return date;
+      });
+    } else if (period === "month") {
+      const daysInMonth = new Date(
+        start.getFullYear(),
+        start.getMonth() + 1,
+        0,
+      ).getDate();
+
+      labels = Array.from({ length: daysInMonth }, (_, index) => index + 1);
+    } else if (period === "year") {
+      labels = Array.from({ length: 12 }, (_, index) => index + 1);
+    }
+
+    const deliveryStatistics = labels.map((label) => {
+      const item = {
+        label: "",
+        success: 0,
+        failure: 0,
+        waiting: 0,
+        shipping: 0,
+      };
+
+      for (const order of assignedOrders) {
+        const orderDate = new Date(order.assignedAt);
+
+        let isMatch = false;
+
+        if (period === "day") {
+          isMatch = orderDate.getHours() === label;
+        } else if (period === "week") {
+          isMatch = orderDate.toDateString() === label.toDateString();
+        } else if (period === "month") {
+          isMatch = orderDate.getDate() === label;
+        } else if (period === "year") {
+          isMatch = orderDate.getMonth() + 1 === label;
+        }
+
+        if (!isMatch) continue;
+
+        if (order.orderStatus === "DELIVERED") {
+          item.success++;
+        } else if (order.orderStatus === "FAILED") {
+          item.failure++;
+        } else if (order.orderStatus === "CONFIRMED") {
+          item.waiting++;
+        } else if (order.orderStatus === "SHIPPING") {
+          item.shipping++;
+        }
+      }
+
+      item.label =
+        period === "day"
+          ? `${String(label).padStart(2, "0")}:00`
+          : period === "week"
+            ? label.toLocaleDateString("vi-VN")
+            : period === "month"
+              ? `${label}/${start.getMonth() + 1}`
+              : `Tháng ${label}`;
+
+      return item;
+    });
+
+    const shipperRole = await Roles.findOne({
+      deleted: false,
+      status: "active",
+      slug: "shipper",
+    }).lean();
+
+    let shippers = [];
+
+    if (shipperRole) {
+      shippers = await Users.find({
+        deleted: false,
+        status: "active",
+        roleId: shipperRole._id,
+      }).lean();
+    }
+
+    const shipperPerformance = shippers.map((shipper) => {
+      const shipperOrders = assignedOrders.filter(
+        (order) => String(order.shipperId) === String(shipper._id),
+      );
+
+      const total = shipperOrders.length;
+
+      const success = shipperOrders.filter(
+        (order) => order.orderStatus === "DELIVERED",
+      ).length;
+
+      const failure = shipperOrders.filter(
+        (order) => order.orderStatus === "FAILED",
+      ).length;
+
+      const processing = shipperOrders.filter(
+        (order) =>
+          order.orderStatus === "CONFIRMED" || order.orderStatus === "SHIPPING",
+      ).length;
+
+      const shipperCod = shipperOrders
+        .filter(
+          (order) =>
+            order.orderStatus === "DELIVERED" && order.paymentMethod === "COD",
+        )
+        .reduce((sum, order) => sum + (order.totalPrice || 0), 0);
+
+      const rate =
+        success + failure > 0
+          ? Number(((success / (success + failure)) * 100).toFixed(2))
+          : 0;
+
+      return {
+        _id: shipper._id,
+        fullName: shipper.fullName,
+        phone: shipper.phone,
+        total,
+        success,
+        failure,
+        processing,
+        successRate: rate,
+        codRevenue: shipperCod,
+      };
+    });
+
+    shipperPerformance.sort((a, b) => b.success - a.success);
+
+    const orderStatus = [
+      {
+        status: "Chờ giao",
+        count: waiting,
+      },
+      {
+        status: "Đang giao",
+        count: shipping,
+      },
+      {
+        status: "Đã giao",
+        count: delivered,
+      },
+      {
+        status: "Thất bại",
+        count: failed,
+      },
+    ];
+
+    res.json({
+      code: 200,
+      message: "Thành công!",
+      data: {
+        overview: {
+          totalAssigned,
+          unassigned: unassignedCount,
+          waiting,
+          shipping,
+          delivered,
+          failed,
+          successRate,
+          codRevenue,
+        },
+
+        deliveryStatistics,
+
+        orderStatus,
+
+        paymentStatistics: {
+          cod: {
+            count: codOrders.length,
+            amount: codRevenue,
+          },
+          online: {
+            count: onlineOrders.length,
+            amount: onlineRevenue,
+          },
+        },
+
+        shipperPerformance,
+
+        recentOrders,
+
+        unassignedOrders,
+
+        unassignedPagination: {
+          currentPage: page,
+          limit,
+          totalOrders: unassignedCount,
+        },
+      },
+    });
+  } catch (error) {
+    console.log(error);
+
     res.json({
       code: 500,
       message: "Thất bại!",

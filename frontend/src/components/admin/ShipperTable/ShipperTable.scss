@@ -1,0 +1,74 @@
+.shipper-table {
+  width: 100%;
+
+  .ant-table {
+    color: #4b5563;
+    font-size: 13px;
+  }
+
+  .ant-table-thead > tr > th {
+    padding: 14px 16px;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #fafafa;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .ant-table-tbody > tr:hover > td {
+    background: #f8fbff !important;
+  }
+
+  &__name {
+    color: #1f2937;
+    font-weight: 600;
+  }
+
+  &__phone {
+    color: #6b7280;
+  }
+
+  &__total {
+    color: #1677ff;
+    font-weight: 600;
+  }
+
+  &__success {
+    color: #389e0d;
+    font-weight: 600;
+  }
+
+  &__failure {
+    color: #cf1322;
+    font-weight: 600;
+  }
+
+  &__processing {
+    color: #722ed1;
+    font-weight: 600;
+  }
+
+  &__money {
+    color: #1f2937;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ant-tag {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .ant-table {
+      font-size: 12px;
+    }
+  }
+}
