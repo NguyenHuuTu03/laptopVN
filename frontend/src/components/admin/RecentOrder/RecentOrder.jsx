@@ -1,7 +1,12 @@
 import { Table } from "antd";
 import "./RecentOrder.scss";
+import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { checkPermission } from "../../../helpers/permission";
 
 function RecentOrder({ data = [] }) {
+  const { user } = useSelector((state) => state.authReducer.admin);
+  const canView = checkPermission(user, "shipper-view");
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString("vi-VN");
   };
@@ -78,13 +83,32 @@ function RecentOrder({ data = [] }) {
       key: "createdAt",
       render: (date) => <span className="order-date">{date}</span>,
     },
+    {
+      title: "Thao tác",
+      key: "action",
+      align: "center",
+      render: (_, record) => (
+        <div className="order-action">
+          {canView && (
+            <Link
+              to={`/admin/shipper/orders/${record._id}`}
+              className="order-action__view"
+              title="Xem chi tiết"
+            >
+              <i className="fa-solid fa-eye"></i>
+            </Link>
+          )}
+        </div>
+      ),
+    },
   ];
 
-  const dataTable = data.map((item, index) => {
+  const dataTable = data.map((item) => {
     const status = formatStatus(item.orderStatus);
 
     return {
-      key: index,
+      key: item._id,
+      _id: item._id,
       orderCode: `#${item.orderCode}`,
       totalPrice: item.totalPrice,
       orderStatus: status,

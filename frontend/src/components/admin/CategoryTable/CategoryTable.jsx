@@ -66,7 +66,8 @@ function CategoryTable({ data = [], pagination, onPageChange, onReload }) {
       title: "STT",
       key: "stt",
       align: "center",
-      render: (_, __, index) => index + 1,
+      render: (_, __, index) =>
+        (pagination.currentPage - 1) * pagination.limit + index + 1,
     },
     {
       title: "Ảnh",
