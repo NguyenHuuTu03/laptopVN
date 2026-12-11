@@ -99,6 +99,10 @@
   &:hover {
     background: #fcfcfc;
   }
+  &--unavailable {
+    opacity: 0.4;
+    filter: grayscale(100%);
+  }
 
   // -------------------------
   // Image

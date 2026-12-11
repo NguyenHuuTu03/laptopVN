@@ -20,6 +20,7 @@ function Cart() {
   const [data, setData] = useState([]);
 
   const [summary, setSummary] = useState(null);
+  const hasUnavailableItems = data.some((item) => item.isAvailable === false);
 
   const { isLoggedIn } = useSelector((state) => state.authReducer.client);
   const cartItems = useSelector((state) => state.cartReducer);
@@ -141,12 +142,15 @@ function Cart() {
   };
 
   const handleUpQuantity = async (index) => {
+    if (data[index].isAvailable === false) return;
     const currentQty = Number(data[index].quantity) || 1;
     if (currentQty < data[index].stock) {
       await handleQuantity(index, currentQty + 1);
     }
   };
   const handleDownQuantity = async (index) => {
+    if (data[index].isAvailable === false) return;
+
     const currentQty = Number(data[index].quantity) || 1;
     if (currentQty > 1) {
       await handleQuantity(index, currentQty - 1);
@@ -217,7 +221,17 @@ function Cart() {
   const handleSubmit = () => {
     if (!isLoggedIn) {
       navigate("/users/login");
-    } else navigate("/checkout");
+      return;
+    }
+
+    if (hasUnavailableItems) {
+      notification.error({
+        title: "Không thể thanh toán! Vui lòng xoá sản phẩm ngừng kinh doanh",
+      });
+      return;
+    }
+
+    navigate("/checkout");
   };
 
   return (
@@ -235,7 +249,14 @@ function Cart() {
               <div className="cart-page__main">
                 <div className="cart-page__list">
                   {data.map((item, index) => (
-                    <div className="cart-item" key={index}>
+                    <div
+                      className={`cart-item ${
+                        item.isAvailable === false
+                          ? "cart-item--unavailable"
+                          : ""
+                      }`}
+                      key={item._id}
+                    >
                       <div className="cart-item__image">
                         <img src={item.thumbnail} alt="Ảnh sản phẩm" />
                       </div>

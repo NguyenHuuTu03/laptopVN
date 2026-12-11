@@ -35,49 +35,64 @@ module.exports.cart = async (req, res) => {
     for (const item of items) {
       const product = await Products.findOne({
         _id: item.productId,
-        deleted: false,
-        status: "active",
+        // deleted: false,
+        // status: "active",
       });
 
       const variant = await ProductVariants.findOne({
         _id: item.variantId,
         productId: item.productId,
-        status: "active",
+        // status: "active",
       });
 
-      const priceNew = Math.round(item.price * (1 - item.discount / 100));
+      const priceNew = Math.round(item.price * (1 - item.discount || 0 / 100));
+
+      const isAvailable =
+        !!product &&
+        product.deleted === false &&
+        product.status === "active" &&
+        !!variant &&
+        variant.status === "active";
+
+      let unavailableReason = "";
+
+      if (!product) {
+        unavailableReason = "Sản phẩm không còn tồn tại";
+      }
 
       result.push({
         cartItemId: item._id,
         productId: item.productId,
         variantId: item.variantId,
-        title: product.title,
+        title: product?.title || "Sản phẩm không còn tồn tại",
         quantity: item.quantity,
         price: item.price,
         priceNew: priceNew,
         discount: item.discount || 0,
-        thumbnail: variant.thumbnail || product.thumbnail,
-        sku: variant.sku,
-        attributes: variant.attributes,
-        stock: variant.stock,
+        thumbnail: variant?.thumbnail || product?.thumbnail || "",
+        sku: variant?.sku || "",
+        attributes: variant?.attributes || [],
+        stock: variant?.stock ?? 0,
+        isAvailable,
+        unavailableReason,
       });
     }
-
-    const subtotal = result.reduce(
+    const availableItems = result.filter((item) => item.isAvailable === true);
+    const subtotal = availableItems.reduce(
       (total, item) => total + item.price * item.quantity,
       0,
     );
-    const productDiscount = result.reduce(
+    const productDiscount = availableItems.reduce(
       (total, item) => total + (item.price - item.priceNew) * item.quantity,
       0,
     );
-    const totalQuantity = result.reduce(
+
+    const totalQuantity = availableItems.reduce(
       (total, item) => total + item.quantity,
       0,
     );
 
     const total = subtotal - productDiscount;
-
     const saving = productDiscount;
 
     res.json({
@@ -227,6 +242,16 @@ module.exports.sync = async (req, res) => {
         status: "active",
       });
 
+      if (
+        !product ||
+        !variant ||
+        product.deleted ||
+        product.status !== "active" ||
+        variant.status !== "active"
+      ) {
+        continue;
+      }
+
       await CartItems.create({
         cartId: cart.id,
         productId: productId,
@@ -283,47 +308,69 @@ module.exports.preview = async (req, res) => {
     for (const item of items) {
       const { productId, variantId, quantity } = item;
       const product = await Products.findOne({
-        deleted: false,
-        status: "active",
+        // deleted: false,
+        // status: "active",
         _id: productId,
       });
 
       const variant = await ProductVariants.findOne({
         _id: variantId,
         productId: productId,
-        status: "active",
+        // status: "active",
       });
-      const priceNew = Math.round(variant.price * (1 - variant.discount / 100));
+
+      const isAvailable =
+        !!product &&
+        product.deleted === false &&
+        product.status === "active" &&
+        !!variant &&
+        variant.status === "active";
+
+      let unavailableReason = "";
+
+      if (!product) {
+        unavailableReason = "Sản phẩm không còn tồn tại";
+      }
+
+      const priceNew = Math.round(
+        variant?.price * (1 - variant?.discount || 0 / 100),
+      );
       result.push({
         productId: productId,
         variantId: variantId,
         quantity: Number(quantity),
-        title: product.title,
-        thumbnail: variant.thumbnail || product.thumbnail,
+        title: product?.title || "Sản phẩm không còn tồn tại",
+        thumbnail: variant?.thumbnail || product?.thumbnail || "",
         price: variant.price,
         priceNew: priceNew,
         discount: variant.discount,
-        attributes: variant.attributes,
-        sku: variant.sku,
-        stock: variant.stock,
+        attributes: variant?.attributes || [],
+        sku: variant?.sku || "",
+        stock: variant?.stock ?? 0,
+        isAvailable,
+        unavailableReason,
       });
     }
 
-    const subtotal = result.reduce(
+    // Chỉ lấy sản phẩm còn kinh doanh để tính tiền
+    const availableItems = result.filter((item) => item.isAvailable === true);
+
+    const subtotal = availableItems.reduce(
       (total, item) => total + item.price * item.quantity,
       0,
     );
-    const productDiscount = result.reduce(
+
+    const productDiscount = availableItems.reduce(
       (total, item) => total + (item.price - item.priceNew) * item.quantity,
       0,
     );
-    const totalQuantity = result.reduce(
+
+    const totalQuantity = availableItems.reduce(
       (total, item) => total + item.quantity,
       0,
     );
 
     const total = subtotal - productDiscount;
-
     const saving = productDiscount;
     res.json({
       code: 200,
@@ -373,6 +420,20 @@ module.exports.add = async (req, res) => {
       productId: productId,
       status: "active",
     });
+
+    if (!product) {
+      return res.json({
+        code: 400,
+        message: "Sản phẩm không còn kinh doanh!",
+      });
+    }
+
+    if (!variant) {
+      return res.json({
+        code: 400,
+        message: "Phiên bản sản phẩm không còn kinh doanh!",
+      });
+    }
 
     if (variant.stock < qty) {
       res.json({
