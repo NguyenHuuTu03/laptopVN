@@ -233,6 +233,7 @@ module.exports.edit = async (req, res) => {
         address: req.body.address,
         roleId: req.body.roleId || null,
         avatar: req.body.avatar,
+        status: req.body.status,
       },
     );
 
