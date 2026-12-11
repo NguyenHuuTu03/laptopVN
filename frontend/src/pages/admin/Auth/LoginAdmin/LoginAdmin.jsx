@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import "./LoginAdmin.scss";
 import { getProfile, login } from "../../../../services/admin/auth.services";
 import { notification } from "antd";
@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import { getSettings } from "../../../../services/admin/setting.services";
 import { setSettings } from "../../../../actions/settingActions";
+import logo from "../../../../assets/images/logo.png";
 
 function Login() {
   const navigate = useNavigate();
@@ -75,13 +76,16 @@ function Login() {
               <i className="fa-solid fa-shield-halved"></i>
             </span>
             <div className="admin-login__content">
-              <h1>{setting.title}</h1>
+              <h1>{setting.title || "LaptopVN"}</h1>
               <p>Hệ thống quản trị</p>
             </div>
           </div>
           <div className="admin-login__right">
             <div className="admin-login__logo">
-              <img src={setting.logo} alt={setting.title} />
+              <img
+                src={setting.logo || logo}
+                alt={setting.title || "LaptopVN"}
+              />
             </div>
             <div className="admin-login__header">
               <h1>Chào mừng trở lại</h1>
@@ -108,9 +112,6 @@ function Login() {
                   placeholder="Nhập mật khẩu"
                   required
                 />
-              </div>
-              <div className="admin-login__forgot">
-                <Link to="/admin/auth/forgot-password">Quên mật khẩu?</Link>
               </div>
 
               <button type="submit" className="admin-login__submit">

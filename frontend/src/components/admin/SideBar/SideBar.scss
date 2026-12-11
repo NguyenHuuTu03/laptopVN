@@ -1,0 +1,123 @@
+// Sidebar
+.ant-menu {
+  border-inline-end: none !important;
+  background: #ffffff !important;
+  padding: 12px 10px;
+
+  // Tất cả menu item
+  .ant-menu-item,
+  .ant-menu-submenu-title {
+    height: 46px !important;
+    line-height: 46px !important;
+    margin: 5px 0 !important;
+    width: 100% !important;
+    border-radius: 9px !important;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+
+    .ant-menu-item-icon {
+      font-size: 17px;
+      min-width: 20px;
+      color: #64748b;
+      transition: all 0.25s ease;
+    }
+
+    &:hover {
+      color: #1677ff !important;
+      background: #f0f6ff !important;
+
+      .ant-menu-item-icon {
+        color: #1677ff;
+      }
+    }
+  }
+
+  // Menu đang được chọn
+  .ant-menu-item-selected {
+    background: #eaf3ff !important;
+    color: #1677ff !important;
+    font-weight: 600;
+
+    &::after {
+      display: none !important;
+    }
+
+    .ant-menu-item-icon {
+      color: #1677ff !important;
+    }
+  }
+
+  // Menu cha có submenu
+  .ant-menu-submenu {
+    > .ant-menu-submenu-title {
+      font-weight: 600;
+    }
+
+    &.ant-menu-submenu-open {
+      > .ant-menu-submenu-title {
+        color: #1677ff;
+      }
+    }
+
+    &.ant-menu-submenu-selected {
+      > .ant-menu-submenu-title {
+        color: #1677ff;
+      }
+    }
+  }
+
+  // Menu con
+  .ant-menu-sub {
+    background: transparent !important;
+    padding-left: 12px !important;
+
+    .ant-menu-item {
+      height: 42px !important;
+      line-height: 42px !important;
+      font-size: 14px;
+      font-weight: 500;
+      margin: 3px 0 !important;
+      padding-left: 36px !important;
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        transform: translateY(-50%);
+      }
+
+      &.ant-menu-item-selected::before {
+        background: #1677ff;
+        width: 6px;
+        height: 6px;
+      }
+    }
+  }
+
+  // Mũi tên submenu
+  .ant-menu-submenu-arrow {
+    color: #94a3b8;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .ant-menu {
+    padding: 8px;
+
+    .ant-menu-item,
+    .ant-menu-submenu-title {
+      height: 43px !important;
+      line-height: 43px !important;
+      font-size: 13px;
+    }
+  }
+}

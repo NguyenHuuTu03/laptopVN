@@ -2,6 +2,8 @@ import { Menu } from "antd";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import "./SideBar.scss";
+
 function SideBar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -81,7 +83,7 @@ function SideBar() {
       key:
         roleSlug === "shipper" ? "/admin/shipper/dashboard" : "dashboard-group",
       icon: <i className="fa-solid fa-gauge"></i>,
-      label: "Tổng quan",
+      label: "Thống kê",
       permission: "dashboard-view",
 
       ...(roleSlug !== "shipper" && {
@@ -157,12 +159,30 @@ function SideBar() {
     permissions.includes(item.permission),
   );
 
+  const getSelectedKey = () => {
+    const allKeys = menuItem.flatMap((item) => [
+      item.key,
+      ...(item.children?.map((child) => child.key) || []),
+    ]);
+
+    const matchedKey = allKeys
+      .filter(
+        (key) =>
+          key.startsWith("/admin/") &&
+          (location.pathname === key ||
+            location.pathname.startsWith(`${key}/`)),
+      )
+      .sort((a, b) => b.length - a.length)[0];
+
+    return matchedKey ? [matchedKey] : [];
+  };
+
   return (
     <>
       <Menu
         mode="inline"
         items={visibleMenus}
-        selectedKeys={[location.pathname]}
+        selectedKeys={getSelectedKey()}
         // defaultOpenKeys={isRole ? ["roles-group"] : []}
         onClick={({ key }) => navigate(key)}
         // theme={"dark"}
