@@ -9,14 +9,14 @@ import {
   Upload,
   notification,
 } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import "./Profile.scss";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  changePassword,
-  patchUser,
-} from "../../../../services/admin/user.services";
+
+import { changePassword } from "../../../../services/admin/user.services";
+
+import { updateProfile } from "../../../../services/admin/auth.services";
 import { setAdminAuth } from "../../../../actions/authActions";
 
 function Profile() {
@@ -27,21 +27,25 @@ function Profile() {
   const [passwordForm] = Form.useForm();
   const dispatch = useDispatch();
 
-  form.setFieldsValue({
-    fullName: user.fullName,
-    phone: user.phone,
-    email: user.email,
-    avatar: user.avatar
-      ? [
-          {
-            uid: "-1",
-            name: `${user.fullName}`,
-            status: "done",
-            url: user.avatar,
-          },
-        ]
-      : [],
-  });
+  useEffect(() => {
+    if (!user) return;
+
+    form.setFieldsValue({
+      fullName: user.fullName,
+      phone: user.phone,
+      email: user.email,
+      avatar: user.avatar
+        ? [
+            {
+              uid: "-1",
+              name: user.fullName,
+              status: "done",
+              url: user.avatar,
+            },
+          ]
+        : [],
+    });
+  }, [user, form]);
 
   const handleUpdateUser = async (values) => {
     try {
@@ -49,12 +53,14 @@ function Profile() {
       const data = new FormData();
       data.append("fullName", values.fullName);
       data.append("phone", values.phone);
-      data.append("email", values.email);
+
       const avatar = values?.avatar?.[0]?.originFileObj;
+
       if (avatar) {
         data.append("avatar", avatar);
       }
-      const result = await patchUser(user._id, data);
+
+      const result = await updateProfile(data);
       if (result.code === 200) {
         notification.success({
           title: result.message,

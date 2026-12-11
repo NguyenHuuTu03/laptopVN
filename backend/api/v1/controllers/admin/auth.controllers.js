@@ -305,3 +305,74 @@ module.exports.resetPassword = async (req, res) => {
     });
   }
 };
+
+// [PATCH] /api/admin/auth/profile
+module.exports.updateProfile = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const { fullName, phone, address } = req.body;
+
+    const user = await Users.findOne({
+      _id: userId,
+      deleted: false,
+    });
+
+    if (!user) {
+      return res.json({
+        code: 404,
+        message: "Không tìm thấy tài khoản!",
+      });
+    }
+
+    if (fullName !== undefined) {
+      user.fullName = fullName;
+    }
+
+    if (phone !== undefined) {
+      user.phone = phone;
+    }
+
+    if (address !== undefined) {
+      user.address = address;
+    }
+
+    if (req.body.avatar) {
+      user.avatar = req.body.avatar;
+    }
+
+    await user.save();
+
+    const role = await Roles.findOne({
+      _id: user.roleId,
+      deleted: false,
+    });
+
+    const userData = {
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      avatar: user.avatar,
+      role,
+      status: user.status,
+      createdAt: user.createdAt,
+    };
+
+    return res.json({
+      code: 200,
+      message: "Cập nhật thông tin thành công!",
+      data: {
+        user: userData,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+
+    return res.json({
+      code: 500,
+      message: "Cập nhật thông tin thất bại!",
+    });
+  }
+};
