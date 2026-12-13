@@ -23,3 +23,67 @@
     }
   }
 }
+// =========================
+// RESPONSIVE
+// =========================
+
+// Laptop nhỏ
+@media (max-width: 1200px) {
+  .banner {
+    height: 350px;
+
+    &__item {
+      height: 350px;
+    }
+  }
+}
+
+// Tablet
+@media (max-width: 992px) {
+  .banner {
+    height: 300px;
+
+    &__item {
+      height: 300px;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 768px) {
+  .banner {
+    height: 240px;
+    border-radius: 6px;
+
+    &__item {
+      height: 240px;
+
+      img {
+        object-fit: cover;
+      }
+    }
+  }
+}
+
+// Mobile nhỏ
+@media (max-width: 576px) {
+  .banner {
+    height: 180px;
+    border-radius: 4px;
+
+    &__item {
+      height: 180px;
+    }
+  }
+}
+
+// Mobile rất nhỏ
+@media (max-width: 375px) {
+  .banner {
+    height: 150px;
+
+    &__item {
+      height: 150px;
+    }
+  }
+}

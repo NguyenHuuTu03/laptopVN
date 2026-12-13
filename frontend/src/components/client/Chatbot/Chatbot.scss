@@ -399,7 +399,120 @@
   }
 }
 
-// Responsive
+// =========================
+// RESPONSIVE
+// =========================
+
+// Laptop nhỏ
+@media (max-width: 1200px) {
+  .chatbot {
+    right: 20px;
+    bottom: 20px;
+
+    &__panel {
+      width: 370px;
+      height: 550px;
+    }
+  }
+}
+
+// Tablet
+@media (max-width: 992px) {
+  .chatbot {
+    right: 16px;
+    bottom: 16px;
+
+    &__panel {
+      width: 360px;
+      height: 530px;
+      max-height: calc(100dvh - 80px);
+    }
+
+    &__header {
+      min-height: 66px;
+      padding: 10px 13px;
+    }
+
+    &__messages {
+      padding: 15px 13px;
+    }
+
+    &__bubble {
+      max-width: 83%;
+    }
+
+    &__footer {
+      padding: 10px 12px 12px;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 768px) {
+  .chatbot {
+    right: 14px;
+    bottom: 14px;
+
+    &__panel {
+      width: min(380px, calc(100vw - 28px));
+      height: min(540px, calc(100dvh - 85px));
+      max-height: calc(100dvh - 85px);
+      border-radius: 15px;
+    }
+
+    &__header {
+      min-height: 64px;
+      padding: 10px 12px;
+    }
+
+    &__brand {
+      gap: 9px;
+    }
+
+    &__brand-avatar {
+      width: 38px !important;
+      height: 38px !important;
+
+      i {
+        font-size: 17px;
+      }
+    }
+
+    &__brand-name {
+      font-size: 14px;
+    }
+
+    &__messages {
+      padding: 14px 12px;
+    }
+
+    &__message {
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    &__bubble {
+      max-width: 84%;
+      padding: 9px 11px;
+    }
+
+    &__content {
+      font-size: 12px;
+    }
+
+    &__footer {
+      padding: 10px 11px;
+    }
+
+    &__launcher {
+      width: 54px !important;
+      height: 54px !important;
+      font-size: 21px !important;
+    }
+  }
+}
+
+// Mobile nhỏ
 @media (max-width: 480px) {
   .chatbot {
     right: 12px;
@@ -409,20 +522,30 @@
       width: calc(100vw - 24px);
       height: min(570px, calc(100dvh - 90px));
       max-height: calc(100dvh - 90px);
-      border-radius: 16px;
+      border-radius: 14px;
     }
 
     &__header {
-      min-height: 68px;
-      padding: 11px 10px 11px 13px;
+      min-height: 62px;
+      padding: 9px 10px 9px 12px;
     }
 
     &__brand {
       gap: 8px;
     }
 
+    &__brand-avatar {
+      width: 36px !important;
+      height: 36px !important;
+    }
+
     &__brand-name {
-      font-size: 14px;
+      font-size: 13px;
+    }
+
+    &__brand-status {
+      margin-top: 3px;
+      font-size: 10px;
     }
 
     &__actions {
@@ -436,25 +559,60 @@
     }
 
     &__messages {
-      padding: 15px 11px;
+      padding: 13px 10px;
+    }
+
+    &__message-avatar,
+    &__user-avatar {
+      width: 27px !important;
+      height: 27px !important;
     }
 
     &__bubble {
-      max-width: 84%;
+      max-width: 86%;
+      padding: 8px 10px;
+    }
+
+    &__content {
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    &__typing {
+      padding: 10px 11px;
+
+      small {
+        font-size: 10px;
+      }
     }
 
     &__footer {
-      padding: 10px 11px;
+      padding: 9px 10px;
+    }
+
+    &__composer {
+      gap: 7px;
+      padding: 6px 7px 6px 10px;
+
+      .ant-input {
+        font-size: 12px;
+      }
+    }
+
+    &__send {
+      width: 33px;
+      height: 33px;
     }
 
     &__launcher {
-      width: 54px !important;
-      height: 54px !important;
-      font-size: 22px !important;
+      width: 52px !important;
+      height: 52px !important;
+      font-size: 21px !important;
     }
   }
 }
 
+// Mobile rất nhỏ
 @media (max-width: 360px) {
   .chatbot {
     right: 8px;
@@ -462,10 +620,41 @@
 
     &__panel {
       width: calc(100vw - 16px);
+      height: min(520px, calc(100dvh - 75px));
+      max-height: calc(100dvh - 75px);
+    }
+
+    &__header {
+      padding: 8px 9px;
     }
 
     &__brand-name {
-      font-size: 13px;
+      font-size: 12px;
+    }
+
+    &__actions {
+      .ant-btn {
+        width: 29px;
+        height: 29px;
+      }
+    }
+
+    &__messages {
+      padding: 11px 8px;
+    }
+
+    &__bubble {
+      max-width: 88%;
+    }
+
+    &__content {
+      font-size: 11px;
+    }
+
+    &__launcher {
+      width: 48px !important;
+      height: 48px !important;
+      font-size: 19px !important;
     }
   }
 }

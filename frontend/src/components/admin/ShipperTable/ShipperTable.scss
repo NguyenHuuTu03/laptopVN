@@ -66,9 +66,115 @@
     font-weight: 600;
   }
 
-  @media (max-width: 768px) {
-    .ant-table {
+  // =========================
+  // RESPONSIVE
+  // =========================
+
+  // Màn hình nhỏ hơn 1200px
+  @media (max-width: 1200px) {
+    .ant-table-content {
+      overflow-x: auto !important;
+    }
+
+    .ant-table-content > table {
+      min-width: 1100px;
+    }
+
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+
+  // Tablet
+  @media (max-width: 992px) {
+    .ant-table-content > table {
+      min-width: 1050px;
+    }
+
+    .ant-table-thead > tr > th {
+      padding: 12px 10px;
       font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      padding: 13px 10px;
+      font-size: 12px;
+    }
+
+    .ant-tag {
+      font-size: 11px;
+    }
+
+    &__name,
+    &__phone,
+    &__money {
+      font-size: 12px;
+    }
+  }
+
+  // Mobile
+  @media (max-width: 768px) {
+    .ant-table-content > table {
+      min-width: 1000px;
+    }
+
+    .ant-table-thead > tr > th {
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      padding: 11px 8px;
+      font-size: 12px;
+    }
+
+    &__name,
+    &__phone,
+    &__total,
+    &__success,
+    &__failure,
+    &__processing,
+    &__money {
+      font-size: 12px;
+    }
+
+    .ant-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+    }
+  }
+
+  // Mobile nhỏ
+  @media (max-width: 576px) {
+    .ant-table-content > table {
+      min-width: 950px;
+    }
+
+    .ant-table-thead > tr > th {
+      padding: 9px 7px;
+      font-size: 11px;
+    }
+
+    .ant-table-tbody > tr > td {
+      padding: 10px 7px;
+      font-size: 11px;
+    }
+
+    &__name,
+    &__phone,
+    &__total,
+    &__success,
+    &__failure,
+    &__processing,
+    &__money {
+      font-size: 11px;
+    }
+
+    .ant-tag {
+      font-size: 10px;
+      padding: 0 5px;
     }
   }
 }

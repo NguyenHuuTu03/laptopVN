@@ -365,20 +365,30 @@
   // =========================
   // RESPONSIVE
   // =========================
+
   @media (max-width: 992px) {
-    .ant-table {
-      min-width: 850px;
+    .ant-table-content {
+      overflow-x: auto !important;
+    }
+
+    .ant-table-content > table {
+      min-width: 750px;
     }
   }
 
   @media (max-width: 768px) {
-    .ant-table {
-      min-width: 800px;
+    .ant-table-content > table {
+      min-width: 650px;
+    }
+
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      padding: 10px 8px;
     }
 
     .brand-thumbnail {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
     }
 
     .brand-title {
@@ -386,27 +396,71 @@
     }
 
     .brand-country {
-      font-size: 12px;
+      min-width: auto;
       height: 24px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    .brand-status {
+      min-width: 95px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 12px;
     }
 
     .brand-action {
       gap: 5px;
 
-      &__view,
-      &__edit,
-      &__delete {
-        width: 30px;
-        height: 30px;
-
-        i {
-          font-size: 12px;
-        }
+      button,
+      a {
+        width: 28px;
+        height: 28px;
       }
     }
 
     .ant-table-pagination {
-      padding: 14px 16px;
+      padding: 12px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .ant-table-content > table {
+      min-width: 600px;
+    }
+
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      padding: 8px 6px;
+      font-size: 12px;
+    }
+
+    .brand-thumbnail {
+      width: 32px;
+      height: 32px;
+    }
+
+    .brand-title {
+      font-size: 12px;
+    }
+
+    .brand-country {
+      font-size: 11px;
+    }
+
+    .brand-status {
+      min-width: 85px;
+      font-size: 11px;
+    }
+
+    .ant-table-pagination {
+      padding: 10px;
+
+      .ant-pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+      }
     }
   }
 }

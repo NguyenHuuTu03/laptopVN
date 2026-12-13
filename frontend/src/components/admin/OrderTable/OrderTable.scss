@@ -454,27 +454,184 @@
   // =========================
   // RESPONSIVE
   // =========================
+
   @media (max-width: 1200px) {
-    .ant-table {
+    .ant-table-content {
+      overflow-x: auto !important;
+    }
+
+    .ant-table-content > table {
+      min-width: 1050px;
+    }
+
+    .ant-table-thead > tr > th {
+      padding: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      padding: 10px 12px;
+    }
+
+    .order-name {
+      max-width: 160px;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .ant-table-content > table {
       min-width: 1000px;
+    }
+
+    .order-code,
+    .order-name,
+    .order-phone,
+    .order-price {
+      font-size: 13px;
+    }
+
+    .order-method {
+      min-width: 58px;
+      height: 28px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    .order-status {
+      min-width: 105px;
+      height: 28px;
+      padding: 0 9px;
+      font-size: 12px;
     }
   }
 
   @media (max-width: 768px) {
-    .ant-table {
-      min-width: 900px;
+    .ant-table-content > table {
+      min-width: 950px;
     }
+
+    .ant-table-thead > tr > th {
+      height: 48px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 58px;
+      padding: 8px 10px;
+    }
+
+    .order-code,
+    .order-name,
+    .order-phone,
+    .order-price {
+      font-size: 12px;
+    }
+
+    .order-name {
+      max-width: 130px;
+    }
+
+    .order-method {
+      min-width: 54px;
+      height: 26px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+
+    .order-status {
+      min-width: 95px;
+      height: 26px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+
     .order-action {
-      &__view {
+      gap: 5px;
+
+      a {
         width: 30px;
         height: 30px;
+
         i {
           font-size: 12px;
         }
       }
     }
+
     .ant-table-pagination {
-      padding: 14px 16px;
+      padding: 12px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .ant-table-content > table {
+      min-width: 900px;
+    }
+
+    .ant-table-thead > tr > th {
+      padding: 9px 8px;
+      font-size: 11px;
+    }
+
+    .ant-table-tbody > tr > td {
+      padding: 8px;
+    }
+
+    .order-code,
+    .order-name,
+    .order-phone,
+    .order-price {
+      font-size: 11px;
+    }
+
+    .order-name {
+      max-width: 110px;
+    }
+
+    .order-method {
+      min-width: 48px;
+      height: 24px;
+      padding: 0 6px;
+      font-size: 10px;
+    }
+
+    .order-status {
+      min-width: 85px;
+      height: 24px;
+      padding: 0 6px;
+      font-size: 10px;
+
+      &::before {
+        width: 5px;
+        height: 5px;
+      }
+    }
+
+    .order-action {
+      gap: 4px;
+
+      a {
+        width: 28px;
+        height: 28px;
+
+        i {
+          font-size: 11px;
+        }
+      }
+    }
+
+    .ant-table-pagination {
+      padding: 10px;
+
+      .ant-pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .ant-pagination-options {
+        margin-inline-start: 4px;
+      }
     }
   }
 }

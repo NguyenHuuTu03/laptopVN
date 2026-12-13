@@ -78,30 +78,98 @@
     }
   }
 
+  // =========================
+  // RESPONSIVE
+  // =========================
+
   @media (max-width: 1200px) {
-    .ant-table {
-      min-width: 900px;
+    .ant-table-content {
+      overflow-x: auto !important;
+    }
+
+    .ant-table-content > table {
+      min-width: 850px;
+    }
+
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      padding-left: 12px;
+      padding-right: 12px;
     }
   }
 
-  @media (max-width: 768px) {
-    .ant-table {
-      min-width: 900px;
+  @media (max-width: 992px) {
+    .ant-table-content > table {
+      min-width: 800px;
     }
 
     .ant-table-thead > tr > th {
       height: 48px;
-      padding: 10px 12px;
       font-size: 12px;
     }
 
     .ant-table-tbody > tr > td {
       height: 52px;
-      padding: 8px 12px;
     }
 
     .permission-function {
       font-size: 13px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .ant-table-content > table {
+      min-width: 750px;
+    }
+
+    .ant-table-thead > tr > th {
+      height: 46px;
+      padding: 9px 8px;
+      font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 50px;
+      padding: 8px;
+    }
+
+    .permission-function {
+      font-size: 12px;
+    }
+
+    .ant-checkbox {
+      .ant-checkbox-inner {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  @media (max-width: 576px) {
+    .ant-table-content > table {
+      min-width: 700px;
+    }
+
+    .ant-table-thead > tr > th {
+      height: 44px;
+      padding: 8px 6px;
+      font-size: 11px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 46px;
+      padding: 7px 6px;
+    }
+
+    .permission-function {
+      font-size: 11px;
+    }
+
+    .ant-checkbox {
+      .ant-checkbox-inner {
+        width: 15px;
+        height: 15px;
+      }
     }
   }
 }

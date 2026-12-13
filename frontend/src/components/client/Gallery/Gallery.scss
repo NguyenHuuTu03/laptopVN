@@ -70,13 +70,53 @@
   }
 }
 
-@media (max-width: 576px) {
+// ==========================
+// RESPONSIVE
+// ==========================
+
+// Laptop nhỏ
+@media (max-width: 1200px) {
   .gallery {
     &__main {
-      height: 300px;
+      height: 380px;
 
       img {
-        padding: 10px;
+        padding: 16px;
+      }
+    }
+
+    &__thumbs {
+      height: 76px;
+    }
+  }
+}
+
+// Tablet ngang
+@media (max-width: 992px) {
+  .gallery {
+    &__main {
+      height: 340px;
+
+      img {
+        padding: 14px;
+      }
+    }
+
+    &__thumbs {
+      height: 72px;
+      margin-top: 12px;
+    }
+  }
+}
+
+// Tablet dọc
+@media (max-width: 768px) {
+  .gallery {
+    &__main {
+      height: 320px;
+
+      img {
+        padding: 12px;
       }
 
       .swiper-button-prev,
@@ -91,8 +131,73 @@
     }
 
     &__thumbs {
-      height: 65px;
+      height: 68px;
       margin-top: 10px;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 576px) {
+  .gallery {
+    &__main {
+      height: 280px;
+      border-radius: 8px;
+
+      img {
+        padding: 10px;
+      }
+
+      .swiper-button-prev,
+      .swiper-button-next {
+        width: 30px;
+        height: 30px;
+
+        &::after {
+          font-size: 12px;
+        }
+      }
+    }
+
+    &__thumbs {
+      height: 60px;
+      margin-top: 9px;
+
+      .swiper-slide {
+        border-radius: 6px;
+
+        img {
+          padding: 4px;
+        }
+      }
+    }
+  }
+}
+
+// Mobile nhỏ
+@media (max-width: 375px) {
+  .gallery {
+    &__main {
+      height: 230px;
+
+      img {
+        padding: 8px;
+      }
+
+      .swiper-button-prev,
+      .swiper-button-next {
+        width: 26px;
+        height: 26px;
+
+        &::after {
+          font-size: 11px;
+        }
+      }
+    }
+
+    &__thumbs {
+      height: 52px;
+      margin-top: 8px;
     }
   }
 }

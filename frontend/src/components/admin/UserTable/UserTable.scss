@@ -413,15 +413,40 @@
   // =========================
   // RESPONSIVE
   // =========================
+
+  // Màn hình nhỏ hơn 1200px
   @media (max-width: 1200px) {
-    .ant-table {
-      min-width: 950px;
+    .ant-table-content {
+      overflow-x: auto !important;
+    }
+
+    .ant-table-content > table {
+      min-width: 1050px;
+    }
+
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      padding-left: 12px;
+      padding-right: 12px;
     }
   }
 
-  @media (max-width: 768px) {
-    .ant-table {
-      min-width: 900px;
+  // Tablet
+  @media (max-width: 992px) {
+    .ant-table-content > table {
+      min-width: 1000px;
+    }
+
+    .ant-table-thead > tr > th {
+      height: 48px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 58px;
+      padding: 10px;
+      font-size: 13px;
     }
 
     .user-avatar {
@@ -429,10 +454,107 @@
       height: 38px;
     }
 
+    .user-fullName {
+      max-width: 150px;
+      font-size: 13px;
+    }
+
+    .user-email {
+      max-width: 190px;
+      font-size: 12px;
+    }
+
+    .user-phone {
+      font-size: 12px;
+    }
+
+    .user-role {
+      min-width: 72px;
+      height: 28px;
+      font-size: 12px;
+    }
+
+    .user-status {
+      min-width: 100px;
+      height: 28px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+
     .user-action {
-      &__view,
-      &__edit,
-      &__delete {
+      gap: 6px;
+
+      button,
+      a {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  }
+
+  // Mobile
+  @media (max-width: 768px) {
+    border-radius: 8px;
+
+    .ant-table-content > table {
+      min-width: 950px;
+    }
+
+    .ant-table-thead > tr > th {
+      height: 46px;
+      padding: 9px 8px;
+      font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 54px;
+      padding: 9px 8px;
+      font-size: 12px;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+    }
+
+    .user-fullName {
+      max-width: 130px;
+      font-size: 12px;
+    }
+
+    .user-email {
+      max-width: 170px;
+      font-size: 11px;
+    }
+
+    .user-phone {
+      font-size: 11px;
+    }
+
+    .user-role {
+      min-width: 65px;
+      height: 26px;
+      font-size: 11px;
+    }
+
+    .user-status {
+      min-width: 92px;
+      height: 26px;
+      padding: 0 7px;
+      font-size: 11px;
+      gap: 5px;
+
+      &::before {
+        width: 5px;
+        height: 5px;
+      }
+    }
+
+    .user-action {
+      gap: 5px;
+
+      button,
+      a {
         width: 30px;
         height: 30px;
 
@@ -443,7 +565,87 @@
     }
 
     .ant-table-pagination {
-      padding: 14px 16px;
+      padding: 14px 12px;
+    }
+  }
+
+  // Mobile nhỏ
+  @media (max-width: 576px) {
+    .ant-table-content > table {
+      min-width: 900px;
+    }
+
+    .ant-table-thead > tr > th {
+      height: 44px;
+      padding: 8px 6px;
+      font-size: 11px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 50px;
+      padding: 8px 6px;
+      font-size: 11px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+    }
+
+    .user-fullName {
+      max-width: 115px;
+      font-size: 11px;
+    }
+
+    .user-email {
+      max-width: 150px;
+      font-size: 10px;
+    }
+
+    .user-phone {
+      font-size: 10px;
+    }
+
+    .user-role {
+      min-width: 58px;
+      height: 24px;
+      font-size: 10px;
+    }
+
+    .user-status {
+      min-width: 85px;
+      height: 24px;
+      padding: 0 6px;
+      font-size: 10px;
+    }
+
+    .user-action {
+      gap: 4px;
+
+      button,
+      a {
+        width: 28px;
+        height: 28px;
+
+        i {
+          font-size: 11px;
+        }
+      }
+    }
+
+    .ant-table-pagination {
+      padding: 12px 8px;
+    }
+
+    .ant-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+
+      .ant-pagination-options {
+        margin-inline-start: 4px;
+      }
     }
   }
 }

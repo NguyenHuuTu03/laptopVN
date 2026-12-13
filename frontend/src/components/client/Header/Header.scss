@@ -243,10 +243,37 @@
     }
   }
 
-  /* RESPONSIVE MEDIA QUERIES */
+  // ==========================
+  // RESPONSIVE
+  // ==========================
+
+  // Laptop nhỏ
+  @media (max-width: 1200px) {
+    .container {
+      padding: 0 20px;
+    }
+
+    &__logo {
+      img {
+        width: 170px;
+      }
+    }
+
+    &__search {
+      width: 500px;
+      max-width: calc(100% - 390px);
+    }
+
+    &__actions {
+      gap: 10px;
+    }
+  }
+
+  // Tablet ngang
   @media (max-width: 992px) {
     &__top {
-      gap: 18px;
+      min-height: 68px;
+      gap: 14px;
     }
 
     &__logo {
@@ -256,111 +283,201 @@
     }
 
     &__search {
+      position: relative;
+      left: auto;
+      transform: none;
+
+      flex: 1;
+      width: auto;
       max-width: none;
+      min-width: 0;
+
+      .ant-input-wrapper,
+      .ant-input,
+      .ant-btn {
+        height: 40px;
+      }
     }
 
     &__actions {
       gap: 8px;
     }
 
-    &__actions-cart {
-      a {
-        padding: 0 10px;
+    &__user,
+    &__actions-login {
+      height: 40px;
+      padding: 0 10px;
+
+      span {
+        display: none;
       }
     }
 
-    &__user,
-    &__actions-login {
+    &__actions-cart a {
+      min-width: 44px;
+      height: 40px;
       padding: 0 10px;
-
-      a {
-        padding: 0 10px;
-      }
-
-      span {
-        display: none; // Ẩn tên khi màn hình nhỏ hơn 992px
-      }
     }
   }
 
+  // Tablet dọc
   @media (max-width: 768px) {
     &__top {
-      grid-template-columns: 1fr auto;
-      gap: 10px;
+      min-height: auto;
+      flex-wrap: wrap;
+      gap: 12px;
       padding: 12px 0;
     }
 
     &__logo {
+      order: 1;
+
       img {
-        width: 120px;
+        width: 125px;
       }
-    }
-
-    &__search {
-      grid-column: 1 / -1;
-      grid-row: 2;
-
-      width: 100%;
-      max-width: none;
     }
 
     &__actions {
-      justify-content: flex-end;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .container {
-      padding: 0 10px;
+      order: 2;
+      margin-left: auto;
     }
 
-    &__top {
-      gap: 10px;
-    }
+    &__search {
+      order: 3;
+      flex: 0 0 100%;
+      width: 100%;
 
-    &__logo {
-      img {
-        width: 105px;
+      .ant-input-wrapper,
+      .ant-input,
+      .ant-btn {
+        height: 40px;
       }
     }
 
-    &__actions-cart {
-      a {
-        min-width: 40px;
-        width: 40px;
-
-        padding: 0;
-      }
-
-      .anticon-shopping-cart {
-        font-size: 21px;
-      }
-    }
-
-    &__user,
-    &__actions-login {
-      width: 40px;
-      padding: 0;
-
-      a {
-        width: 40px;
-        padding: 0;
-      }
-    }
     &__user {
       .header__user-avatar {
         width: 30px;
         height: 30px;
       }
     }
+  }
+
+  // Mobile
+  @media (max-width: 576px) {
+    .container {
+      padding: 0 12px;
+    }
+
+    &__top {
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    &__logo {
+      img {
+        width: 115px;
+      }
+    }
+
+    &__actions {
+      gap: 7px;
+    }
+
+    &__actions-cart a {
+      min-width: 38px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 7px;
+    }
+
+    &__actions-cart .anticon-shopping-cart {
+      font-size: 21px;
+    }
+
+    &__user,
+    &__actions-login {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 7px;
+
+      .anticon-user {
+        font-size: 18px;
+      }
+    }
+
+    &__user {
+      .header__user-avatar {
+        width: 28px;
+        height: 28px;
+      }
+    }
 
     &__search {
+      .ant-input-wrapper,
+      .ant-input,
+      .ant-btn {
+        height: 38px;
+      }
+
       .ant-input {
+        padding: 0 11px;
         font-size: 13px;
       }
 
       .ant-input-search-button {
-        width: 45px;
+        width: 42px;
+      }
+    }
+  }
+
+  // Mobile nhỏ
+  @media (max-width: 375px) {
+    .container {
+      padding: 0 10px;
+    }
+
+    &__top {
+      gap: 9px;
+    }
+
+    &__logo {
+      img {
+        width: 100px;
+      }
+    }
+
+    &__actions {
+      gap: 6px;
+    }
+
+    &__actions-cart a,
+    &__user,
+    &__actions-login {
+      width: 35px;
+      min-width: 35px;
+      height: 35px;
+    }
+
+    &__actions-cart .anticon-shopping-cart {
+      font-size: 19px;
+    }
+
+    &__user {
+      .header__user-avatar {
+        width: 26px;
+        height: 26px;
+      }
+    }
+
+    &__search {
+      .ant-input {
+        font-size: 12px;
+      }
+
+      .ant-input-search-button {
+        width: 38px;
       }
     }
   }

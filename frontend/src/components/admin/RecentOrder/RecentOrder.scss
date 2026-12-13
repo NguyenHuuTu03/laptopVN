@@ -209,26 +209,128 @@
   // =========================
   // RESPONSIVE
   // =========================
-  @media (max-width: 768px) {
-    border-radius: 8px;
 
-    .ant-table {
-      min-width: 650px;
+  // Màn hình nhỏ hơn 1200px
+  @media (max-width: 1200px) {
+    .ant-table-content {
+      overflow-x: auto !important;
     }
 
-    .ant-table-wrapper {
-      overflow-x: auto;
+    .ant-table-content > table {
+      min-width: 750px;
+    }
+  }
+
+  // Tablet
+  @media (max-width: 992px) {
+    .ant-table-content > table {
+      min-width: 720px;
     }
 
-    .ant-table-thead > tr > th,
+    .ant-table-thead > tr > th {
+      height: 46px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
     .ant-table-tbody > tr > td {
+      height: 54px;
       padding: 10px 12px;
       font-size: 13px;
     }
 
     .order-status {
-      min-width: 100px;
+      min-width: 105px;
+      height: 28px;
       font-size: 12px;
+      padding: 0 10px;
+    }
+
+    .order-action a {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  // Mobile
+  @media (max-width: 768px) {
+    border-radius: 8px;
+
+    .ant-table-content > table {
+      min-width: 700px;
+    }
+
+    .ant-table-thead > tr > th {
+      height: 44px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .ant-table-tbody > tr > td {
+      height: 50px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .order-code,
+    .order-price,
+    .order-date {
+      font-size: 12px;
+    }
+
+    .order-status {
+      min-width: 95px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+
+    .order-action a {
+      width: 30px;
+      height: 30px;
+
+      i {
+        font-size: 12px;
+      }
+    }
+  }
+
+  // Mobile nhỏ
+  @media (max-width: 576px) {
+    .ant-table-content > table {
+      min-width: 650px;
+    }
+
+    .ant-table-thead > tr > th {
+      padding: 8px;
+      font-size: 11px;
+    }
+
+    .ant-table-tbody > tr > td {
+      padding: 8px;
+      font-size: 11px;
+    }
+
+    .order-code,
+    .order-price,
+    .order-date {
+      font-size: 11px;
+    }
+
+    .order-status {
+      min-width: 88px;
+      height: 24px;
+      font-size: 10px;
+      padding: 0 6px;
+    }
+
+    .order-action a {
+      width: 28px;
+      height: 28px;
+
+      i {
+        font-size: 11px;
+      }
     }
   }
 }

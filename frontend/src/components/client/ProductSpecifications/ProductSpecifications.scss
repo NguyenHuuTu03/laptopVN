@@ -160,61 +160,138 @@
 }
 
 // =========================
-// RESPONSIVE TABLET
+// RESPONSIVE
 // =========================
-@media (max-width: 768px) {
-  .product-detail {
-    &__technical {
-      margin-top: 20px;
-    }
-  }
 
+// Laptop nhỏ
+@media (max-width: 1200px) {
   .product-technical {
     &__header {
-      padding: 18px 20px;
+      padding: 18px 22px;
+
+      .description span {
+        font-size: 17px;
+      }
     }
 
     &__content {
-      padding: 16px 20px;
+      padding: 18px 22px;
     }
   }
 
   .specs-list {
     .specs-item {
-      grid-template-columns: minmax(120px, 170px) minmax(0, 1fr);
+      grid-template-columns: minmax(130px, 200px) minmax(0, 1fr);
+      gap: 16px;
+      padding: 13px 16px;
+    }
+  }
+}
+
+// Tablet ngang
+@media (max-width: 992px) {
+  .product-detail__technical {
+    border-radius: 10px;
+  }
+
+  .product-technical {
+    &__header {
+      gap: 10px;
+      padding: 16px 18px;
+
+      > i {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+      }
+
+      .description span {
+        font-size: 16px;
+      }
+    }
+
+    &__content {
+      padding: 16px 18px;
+
+      .ant-collapse {
+        > .ant-collapse-item > .ant-collapse-header {
+          padding: 13px 15px;
+          font-size: 13px;
+        }
+      }
+    }
+  }
+
+  .specs-list {
+    .specs-item {
+      grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
       gap: 14px;
       padding: 12px 14px;
     }
   }
 }
 
-// =========================
-// RESPONSIVE MOBILE
-// =========================
-@media (max-width: 576px) {
-  .product-detail {
-    &__technical {
-      margin-top: 16px;
-      border-radius: 10px;
-    }
+// Tablet dọc
+@media (max-width: 768px) {
+  .product-detail__technical {
+    margin-top: 20px;
   }
 
   .product-technical {
     &__header {
-      gap: 10px;
-      padding: 16px;
+      padding: 15px 16px;
 
       > i {
         width: 36px;
         height: 36px;
         font-size: 16px;
-        border-radius: 8px;
       }
 
-      .description {
-        span {
-          font-size: 15px;
-        }
+      .description span {
+        font-size: 15px;
+      }
+    }
+
+    &__content {
+      padding: 14px 16px;
+    }
+  }
+
+  .specs-list {
+    .specs-item {
+      grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
+      gap: 12px;
+      padding: 11px 13px;
+    }
+
+    .specs-label,
+    .specs-value {
+      font-size: 12px;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 576px) {
+  .product-detail__technical {
+    margin-top: 16px;
+    border-radius: 8px;
+  }
+
+  .product-technical {
+    &__header {
+      gap: 9px;
+      padding: 12px;
+
+      > i {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+        border-radius: 7px;
+      }
+
+      .description span {
+        font-size: 15px;
       }
     }
 
@@ -225,7 +302,8 @@
         border-radius: 8px;
 
         > .ant-collapse-item > .ant-collapse-header {
-          padding: 13px 12px;
+          gap: 6px;
+          padding: 12px 10px;
           font-size: 13px;
         }
       }
@@ -235,16 +313,62 @@
   .specs-list {
     .specs-item {
       grid-template-columns: 1fr;
-      gap: 4px;
-      padding: 11px 12px;
+      gap: 3px;
+      padding: 10px 12px;
     }
 
     .specs-label {
       font-size: 12px;
+      line-height: 1.5;
     }
 
     .specs-value {
       font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+}
+
+// Mobile nhỏ
+@media (max-width: 375px) {
+  .product-technical {
+    &__header {
+      padding: 10px;
+
+      > i {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+      }
+
+      .description span {
+        font-size: 14px;
+      }
+    }
+
+    &__content {
+      padding: 10px;
+
+      .ant-collapse {
+        > .ant-collapse-item > .ant-collapse-header {
+          padding: 11px 9px;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+
+  .specs-list {
+    .specs-item {
+      padding: 9px 10px;
+    }
+
+    .specs-label {
+      font-size: 11px;
+    }
+
+    .specs-value {
+      font-size: 12px;
     }
   }
 }

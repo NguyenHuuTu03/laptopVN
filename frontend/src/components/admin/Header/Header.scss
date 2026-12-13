@@ -151,51 +151,189 @@
   }
 }
 
-/* Tablet */
-@media (max-width: 768px) {
+// =========================
+// RESPONSIVE
+// =========================
+
+// Laptop nhỏ
+@media (max-width: 1200px) {
   .admin-header {
     &__container {
-      height: 60px;
+      padding: 0 22px;
+    }
+
+    &__logo {
+      img {
+        width: 150px;
+        height: 56px;
+      }
+    }
+
+    &__user {
+      min-width: 175px;
+      gap: 9px;
+    }
+
+    &__info span {
+      max-width: 120px;
+      font-size: 13px;
+    }
+  }
+}
+
+// Tablet ngang
+@media (max-width: 992px) {
+  .admin-header {
+    &__container {
+      min-height: 58px;
       padding: 0 18px;
     }
 
     &__logo {
       img {
-        width: 105px;
+        width: 135px;
+        height: 52px;
       }
     }
 
     &__user {
-      min-width: auto;
-      padding: 0 6px;
-    }
-
-    &__info {
-      display: none;
-    }
-  }
-}
-
-/* Mobile */
-@media (max-width: 480px) {
-  .admin-header {
-    &__container {
-      padding: 0 12px;
-    }
-
-    &__logo {
-      img {
-        width: 95px;
-      }
-    }
-
-    &__user {
-      padding: 0 4px;
+      min-width: 160px;
+      height: 44px;
+      gap: 8px;
     }
 
     &__avatar {
       width: 34px;
       height: 34px;
+    }
+
+    &__info span {
+      max-width: 105px;
+      font-size: 13px;
+    }
+  }
+}
+
+// Tablet dọc
+@media (max-width: 768px) {
+  .admin-header {
+    &__container {
+      min-height: 56px;
+      padding: 0 16px;
+    }
+
+    &__logo {
+      img {
+        width: 115px;
+        height: 48px;
+      }
+    }
+
+    &__user {
+      min-width: auto;
+      height: 42px;
+      padding: 0 6px;
+      gap: 7px;
+    }
+
+    &__avatar {
+      width: 32px;
+      height: 32px;
+    }
+
+    &__info {
+      display: none;
+    }
+
+    &__arrow {
+      font-size: 10px;
+    }
+  }
+
+  .admin-header-dropdown {
+    .ant-dropdown-menu {
+      min-width: 190px;
+    }
+
+    .ant-dropdown-menu-item {
+      min-height: 38px;
+      font-size: 13px;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 576px) {
+  .admin-header {
+    &__container {
+      min-height: 52px;
+      padding: 0 12px;
+    }
+
+    &__logo {
+      img {
+        width: 105px;
+        height: 44px;
+      }
+    }
+
+    &__user {
+      height: 40px;
+      padding: 0 4px;
+      gap: 5px;
+    }
+
+    &__avatar {
+      width: 30px;
+      height: 30px;
+
+      i {
+        font-size: 13px;
+      }
+    }
+
+    &__arrow {
+      font-size: 9px;
+    }
+  }
+
+  .admin-header-dropdown {
+    .ant-dropdown-menu {
+      min-width: 175px;
+      padding: 5px;
+      border-radius: 8px;
+    }
+
+    .ant-dropdown-menu-item {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+  }
+}
+
+// Mobile nhỏ
+@media (max-width: 375px) {
+  .admin-header {
+    &__container {
+      min-height: 48px;
+      padding: 0 10px;
+    }
+
+    &__logo {
+      img {
+        width: 90px;
+        height: 40px;
+      }
+    }
+
+    &__avatar {
+      width: 28px;
+      height: 28px;
+    }
+
+    &__user {
+      gap: 4px;
     }
   }
 }

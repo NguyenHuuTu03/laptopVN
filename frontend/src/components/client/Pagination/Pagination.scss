@@ -3,3 +3,97 @@
   display: flex;
   justify-content: center;
 }
+// ==========================
+// RESPONSIVE
+// ==========================
+
+// Laptop nhỏ
+@media (max-width: 1200px) {
+  .pagination-wrapper {
+    margin-top: 28px;
+  }
+}
+
+// Tablet
+@media (max-width: 768px) {
+  .pagination-wrapper {
+    margin-top: 24px;
+
+    .ant-pagination {
+      font-size: 13px;
+    }
+
+    .ant-pagination-item,
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      min-width: 32px;
+      height: 32px;
+      line-height: 30px;
+    }
+
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      a {
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 576px) {
+  .pagination-wrapper {
+    margin-top: 20px;
+
+    .ant-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .ant-pagination-item,
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      min-width: 30px;
+      height: 30px;
+      line-height: 28px;
+      margin: 0;
+      font-size: 12px;
+    }
+
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      a {
+        font-size: 11px;
+      }
+    }
+
+    .ant-pagination-options {
+      margin-inline-start: 0;
+    }
+  }
+}
+
+// Mobile nhỏ
+@media (max-width: 375px) {
+  .pagination-wrapper {
+    margin-top: 18px;
+
+    .ant-pagination-item,
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      min-width: 28px;
+      height: 28px;
+      line-height: 26px;
+      font-size: 11px;
+    }
+
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      a {
+        font-size: 10px;
+      }
+    }
+  }
+}

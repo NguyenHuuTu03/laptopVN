@@ -187,24 +187,210 @@
   }
 
   // =========================
-  // MOBILE
+  // RESPONSIVE
   // =========================
 
+  // Laptop nhỏ
+  @media (max-width: 1200px) {
+    .filter-sidebar {
+      &__header {
+        padding: 14px 16px;
+      }
+
+      &__title {
+        font-size: 15px;
+
+        i {
+          font-size: 16px;
+        }
+      }
+
+      .ant-collapse-header {
+        padding: 13px 16px !important;
+        font-size: 13px;
+      }
+
+      .ant-collapse-content-box {
+        padding: 4px 16px 15px !important;
+      }
+
+      .filter-checkbox,
+      .filter-radio {
+        gap: 10px;
+      }
+
+      .filter-checkbox .ant-checkbox-wrapper,
+      .filter-radio .ant-radio-wrapper {
+        font-size: 13px;
+      }
+    }
+  }
+
+  // Tablet
+  @media (max-width: 992px) {
+    .filter-sidebar {
+      border-radius: 8px;
+
+      &__header {
+        padding: 13px 14px;
+      }
+
+      &__title {
+        gap: 8px;
+        font-size: 14px;
+
+        i {
+          font-size: 15px;
+        }
+      }
+
+      .ant-collapse-header {
+        padding: 12px 14px !important;
+        font-size: 13px;
+      }
+
+      .ant-collapse-content-box {
+        padding: 4px 14px 14px !important;
+      }
+
+      .filter-checkbox,
+      .filter-radio {
+        gap: 9px;
+      }
+
+      .filter-checkbox .ant-checkbox-wrapper,
+      .filter-radio .ant-radio-wrapper {
+        font-size: 12px;
+        line-height: 19px;
+      }
+
+      .filter-checkbox .ant-checkbox-inner,
+      .filter-radio .ant-radio-inner {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  // Mobile
   @media (max-width: 768px) {
-    &__header {
-      padding: 14px 16px;
-    }
+    .filter-sidebar {
+      border-radius: 8px;
 
-    &__title {
-      font-size: 15px;
-    }
+      &__header {
+        padding: 12px 14px;
+      }
 
-    .ant-collapse-header {
-      padding: 14px 16px !important;
-    }
+      &__title {
+        font-size: 14px;
 
-    .ant-collapse-content-box {
-      padding: 4px 16px 16px !important;
+        i {
+          font-size: 15px;
+        }
+      }
+
+      .ant-collapse-header {
+        padding: 12px 14px !important;
+        font-size: 13px;
+      }
+
+      .ant-collapse-content-box {
+        padding: 4px 14px 13px !important;
+      }
+
+      .filter-checkbox,
+      .filter-radio {
+        gap: 10px;
+      }
+
+      .filter-checkbox .ant-checkbox-wrapper,
+      .filter-radio .ant-radio-wrapper {
+        font-size: 13px;
+        line-height: 20px;
+      }
+
+      .filter-checkbox .ant-checkbox-inner,
+      .filter-radio .ant-radio-inner {
+        width: 17px;
+        height: 17px;
+      }
+    }
+  }
+
+  // Mobile nhỏ
+  @media (max-width: 576px) {
+    .filter-sidebar {
+      border-radius: 7px;
+
+      &__header {
+        padding: 11px 12px;
+      }
+
+      &__title {
+        gap: 8px;
+        font-size: 13px;
+
+        i {
+          font-size: 14px;
+        }
+      }
+
+      .ant-collapse-header {
+        padding: 11px 12px !important;
+        font-size: 12px;
+      }
+
+      .ant-collapse-expand-icon {
+        font-size: 11px;
+      }
+
+      .ant-collapse-content-box {
+        padding: 4px 12px 12px !important;
+      }
+
+      .filter-checkbox,
+      .filter-radio {
+        gap: 9px;
+      }
+
+      .filter-checkbox .ant-checkbox-wrapper,
+      .filter-radio .ant-radio-wrapper {
+        font-size: 12px;
+        line-height: 19px;
+      }
+
+      .filter-checkbox .ant-checkbox-inner,
+      .filter-radio .ant-radio-inner {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  // Mobile rất nhỏ
+  @media (max-width: 375px) {
+    .filter-sidebar {
+      &__header {
+        padding: 10px;
+      }
+
+      &__title {
+        font-size: 12px;
+      }
+
+      .ant-collapse-header {
+        padding: 10px !important;
+        font-size: 12px;
+      }
+
+      .ant-collapse-content-box {
+        padding: 4px 10px 10px !important;
+      }
+
+      .filter-checkbox .ant-checkbox-wrapper,
+      .filter-radio .ant-radio-wrapper {
+        font-size: 11px;
+      }
     }
   }
 }

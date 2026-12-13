@@ -354,9 +354,12 @@
   // =========================
 
   @media (max-width: 992px) {
-    /* Đã di chuyển việc xử lý cuộn lên class .ant-table-content bên trên */
-    .ant-table {
-      min-width: 850px;
+    .ant-table-content {
+      overflow-x: auto !important;
+    }
+
+    .ant-table-content > table {
+      min-width: 650px;
     }
 
     .ant-table-thead > tr > th {
@@ -373,13 +376,13 @@
   }
 
   @media (max-width: 768px) {
-    .ant-table {
-      min-width: 800px;
+    .ant-table-content > table {
+      min-width: 620px;
     }
 
     .category-thumbnail {
-      width: 50px;
-      height: 50px;
+      width: 40px;
+      height: 40px;
     }
 
     .category-title {
@@ -388,17 +391,17 @@
     }
 
     .category-status {
-      min-width: 100px;
+      min-width: 95px;
       height: 28px;
+      padding: 0 8px;
       font-size: 12px;
     }
 
     .category-action {
       gap: 5px;
 
-      &__view,
-      &__edit,
-      &__delete {
+      button,
+      a {
         width: 30px;
         height: 30px;
 
@@ -414,8 +417,8 @@
   }
 
   @media (max-width: 576px) {
-    .ant-table {
-      min-width: 760px;
+    .ant-table-content > table {
+      min-width: 580px;
     }
 
     .ant-table-thead > tr > th {
@@ -425,31 +428,44 @@
     }
 
     .ant-table-tbody > tr > td {
-      height: 68px;
+      height: 60px;
       padding: 8px 10px;
     }
 
     .category-thumbnail {
-      width: 46px;
-      height: 46px;
+      width: 36px;
+      height: 36px;
     }
 
     .category-title {
       max-width: 240px;
-      font-size: 13px;
+      font-size: 12px;
+    }
+
+    .category-status {
+      min-width: 85px;
+      height: 26px;
+      font-size: 11px;
     }
 
     .category-action {
-      &__view,
-      &__edit,
-      &__delete {
-        width: 29px;
-        height: 29px;
+      gap: 4px;
+
+      button,
+      a {
+        width: 28px;
+        height: 28px;
       }
     }
 
     .ant-table-pagination {
       padding: 12px;
+
+      .ant-pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+      }
     }
   }
 }

@@ -416,57 +416,42 @@
     }
   }
 
-  // =========================
-  // RESPONSIVE
-  // =========================
-
+  // Cuộn ngang cho bảng
   .ant-table-content {
-    overflow-x: auto;
-    /* Làm đẹp thanh cuộn */
+    overflow-x: auto !important;
+
     &::-webkit-scrollbar {
-      height: 8px;
+      height: 7px;
     }
+
     &::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 4px;
     }
+
     &::-webkit-scrollbar-track {
       background: #f1f5f9;
     }
   }
 
-  @media (max-width: 1200px) {
-    .ant-table-wrapper {
-      min-width: unset; /* Bỏ set width cố định để antd tự cuộn nội dung bên trong */
-    }
-    .ant-table {
-      min-width: 1000px; /* Force table tự có cuộn */
-    }
+  .ant-table-content > table {
+    min-width: 1100px;
   }
 
-  @media (max-width: 768px) {
-    padding: 16px;
-    border-radius: 8px;
+  // =========================
+  // RESPONSIVE
+  // =========================
+  @media (max-width: 1200px) {
+    .product-table {
+      padding: 20px;
 
-    .ant-table-thead > tr > th {
-      height: 50px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
+      .ant-table-content > table {
+        min-width: 1050px;
+      }
 
-    .ant-table-tbody > tr > td {
-      height: 70px;
-      padding: 8px 12px;
-    }
-
-    .product-thumbnail {
-      width: 50px;
-      height: 50px;
-    }
-
-    .product-title,
-    .product-price {
-      font-size: 13px;
+      .ant-table-thead > tr > th {
+        padding: 11px 12px;
+      }
     }
   }
 }
