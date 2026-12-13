@@ -195,7 +195,13 @@ function CouponCreate() {
                           },
                         ]}
                       >
-                        <InputNumber placeholder="Nhập giá trị giảm giá" />
+                        <InputNumber
+                          formatter={(v) =>
+                            `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+                          }
+                          parser={(v) => v?.replace(/\./g, "")}
+                          placeholder="Nhập giá trị giảm"
+                        />
                       </Form.Item>
 
                       <Form.Item
@@ -208,6 +214,7 @@ function CouponCreate() {
                             `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ".")
                           }
                           parser={(v) => v?.replace(/\./g, "")}
+                          placeholder="Nhập giá trị giảm tối đa"
                         />
                       </Form.Item>
                     </Col>
