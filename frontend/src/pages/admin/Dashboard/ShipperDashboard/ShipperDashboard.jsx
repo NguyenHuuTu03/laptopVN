@@ -331,7 +331,7 @@ function ShipperDashboard() {
           <Col xs={24}>
             <div className="dashboard-cart">
               <h3>Đơn hàng được phân công gần đây</h3>
-              <RecentOrder data={data?.recentOrders} />
+              <RecentOrder data={data?.recentOrders} type="shipper" />
             </div>
           </Col>
         </Row>

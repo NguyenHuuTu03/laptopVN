@@ -4,9 +4,12 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { checkPermission } from "../../../helpers/permission";
 
-function RecentOrder({ data = [] }) {
+function RecentOrder({ data = [], type = "admin" }) {
   const { user } = useSelector((state) => state.authReducer.admin);
-  const canView = checkPermission(user, "shipper-view");
+  const canView = checkPermission(
+    user,
+    type === "shipper" ? "shipper-view" : "order-view",
+  );
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString("vi-VN");
   };
@@ -91,7 +94,11 @@ function RecentOrder({ data = [] }) {
         <div className="order-action">
           {canView && (
             <Link
-              to={`/admin/shipper/orders/${record._id}`}
+              to={
+                type === "shipper"
+                  ? `/admin/shipper/orders/${record._id}`
+                  : `/admin/orders/${record._id}`
+              }
               className="order-action__view"
               title="Xem chi tiết"
             >
