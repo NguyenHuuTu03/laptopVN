@@ -200,7 +200,7 @@ module.exports.dashboard = async (req, res) => {
       .sort({
         createdAt: -1,
       })
-      .limit(7)
+      .limit(5)
       .lean();
 
     res.json({
