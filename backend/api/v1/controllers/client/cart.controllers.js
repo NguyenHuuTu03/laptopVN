@@ -45,8 +45,9 @@ module.exports.cart = async (req, res) => {
         // status: "active",
       });
 
-      const priceNew = Math.round(item.price * (1 - item.discount || 0 / 100));
-
+      const priceNew = Math.round(
+        item.price * (1 - (item.discount || 0) / 100),
+      );
       const isAvailable =
         !!product &&
         product.deleted === false &&
@@ -333,7 +334,7 @@ module.exports.preview = async (req, res) => {
       }
 
       const priceNew = Math.round(
-        variant?.price * (1 - variant?.discount || 0 / 100),
+        item.price * (1 - (item.discount || 0) / 100),
       );
       result.push({
         productId: productId,
